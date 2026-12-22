@@ -1,26 +1,20 @@
 # Denta MIS v1
 
-A single-clinic dental management application for Afghanistan. PHP 8.4 classes use PDO and MySQL 8.4. HTML, CSS and JavaScript run locally without a frontend build. The interface is English and supports Unicode names and notes. Times use Asia/Kabul. Fees use whole Afghanis (AFN).
+A single-clinic dental management application for Afghanistan. PHP classes use PDO with the MySQL-compatible MariaDB server bundled with XAMPP. HTML, CSS and JavaScript run locally without a frontend build. The interface is English and supports Unicode names and notes. Times use Asia/Kabul. Fees use whole Afghanis (AFN).
 
 ## Start on Windows
 
-On x64 Windows with Git and internet access, run this once in PowerShell.
+Install [XAMPP for Windows](https://www.apachefriends.org/download.html) with PHP 8.1 or later and Git. For an existing DentaMIS Desktop checkout run this single line in PowerShell.
 
 ```powershell
-Set-Location ([Environment]::GetFolderPath('Desktop'))
-git clone https://github.com/asadullahmusavi/hospitalmis.git DentaMIS
-if ($LASTEXITCODE -eq 0) { & .\DentaMIS\DentaMIS.cmd }
+Set-Location -LiteralPath (Join-Path ([Environment]::GetFolderPath('Desktop')) 'DentaMIS') -ErrorAction Stop; git pull --ff-only origin main; if ($LASTEXITCODE -eq 0) { .\DentaMIS.cmd }
 ```
 
-For an existing Desktop copy, update and start with this single line.
+For a fresh checkout, clone this repository and double-click DentaMIS.cmd. Run that file again for subsequent sessions. The launcher searches drive roots for xampp. For a custom folder, set XAMPP_HOME to its full path before launching.
 
-```powershell
-Set-Location -LiteralPath (Join-Path ([Environment]::GetFolderPath('Desktop')) 'DentaMIS') -ErrorAction Stop; git pull --ff-only origin main; if ($LASTEXITCODE -eq 0) { & .\DentaMIS.cmd }
-```
+The launcher starts XAMPP MySQL if needed, reads its port from mysql/bin/my.ini and prompts for the MySQL root password if required for first setup. It creates a separate dentamis_xampp database and dentamis_app account. Keep %LOCALAPPDATA%\DentaMIS\xampp.json private. It stores the database and initial admin credentials. This setup does not migrate records from other databases.
 
-For later sessions, double-click **DentaMIS.cmd**. Keep the window open and press Ctrl+C to stop. The first run downloads about 315 MB of PHP and MySQL ZIP archives, checks SHA-256 hashes, extracts them under `%LOCALAPPDATA%\DentaMIS`, and prepares a local database. No global server installation is required. If a runtime DLL is missing, install the [Microsoft x64 Visual C++ runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) and retry.
-
-The launcher opens [Denta MIS](http://127.0.0.1:8080). Sign in as **admin** with the password printed in the window. Keep the entire local application data folder private. It contains the database, credentials.json, and MySQL logs. Changing the password in the JSON file does not reset the database login. The launcher uses localhost ports 8080 and 33306 and shares one database across checkouts under the same Windows account. It does not migrate previous installations.
+XAMPP PHP serves the public directory on the first free local port from 8080 through 8089. Apache is optional. The browser opens automatically. Use **admin** and the generated password printed in PowerShell. Keep that window open. Ctrl+C stops the website and leaves the shared database running. Use the XAMPP Control Panel to stop MySQL when no other apps need it.
 
 By default the database starts with 12 fictional Afghan patients, 3 dentists, 6 example services, 44 appointments, 33 completed visits and 33 sample payments. Do not contact the sample numbers. For an empty clinic, run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start.ps1 -EmptyClinic` in the project folder on the very first run. This retains the service catalog.
 

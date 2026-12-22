@@ -9,7 +9,9 @@ final class Database
     {
         $host = getenv('DB_HOST') ?: '127.0.0.1';
         $port = (int)(getenv('DB_PORT') ?: 3306);
-        $this->db = new PDO("mysql:host=$host;port=$port;dbname=denta;charset=utf8mb4",
+        $name = getenv("DB_NAME") ?: "denta";
+        if (!preg_match("/^[a-zA-Z0-9_]+$/D", $name)) throw new InvalidArgumentException("Invalid database name");
+        $this->db = new PDO("mysql:host=$host;port=$port;dbname=$name;charset=utf8mb4",
             getenv('DB_USER') ?: 'denta', getenv('DB_PASSWORD') ?: '', [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
