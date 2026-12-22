@@ -3,8 +3,9 @@ require __DIR__.'/partials/head.php';
 $groups=[
     'Workspace'=>['home','patients','admission','schedule','followups'],
     'Finance'=>['billing','expenses','reports'],
-    'Team'=>['attendance','staff','roles'],
-    'Administration'=>['clinic','backups']
+    'Supplies'=>['inventory','pos'],
+    'Team'=>['attendance','payroll','staff','roles'],
+    'Administration'=>['clinic','backups','settings']
 ];
 ?>
 <body class="app" data-page="<?=$page?>">

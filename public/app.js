@@ -1,3 +1,4 @@
+import { operations } from './js/operations.js'
 import { setupWorkforce } from './js/workforce.js'
 import { setupDesktop } from './js/desktop.js'
 import { watchSlots } from './js/slots.js'
@@ -57,3 +58,4 @@ document.querySelectorAll('[data-filter]').forEach(filterRecords)
 
 setupDesktop()
 document.querySelectorAll('[data-slots]').forEach(watchSlots)
+operations()

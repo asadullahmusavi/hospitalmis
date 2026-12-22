@@ -6,6 +6,7 @@ final class Application
     private const PAGES = [
         'home' => 'Overview', 'patients' => 'Patients', 'admission' => 'Patient admission',
         'schedule' => 'Appointments', 'followups' => 'Follow-ups', 'billing' => 'Billing',
+        'pos'=>'Point of sale','inventory'=>'Inventory','payroll'=>'Payroll','settings'=>'Appearance',
         'expenses' => 'Expenses', 'reports' => 'Financial reports', 'attendance'=>'Attendance',
         'staff'=>'Staff accounts','roles'=>'Roles & permissions','clinic'=>'Clinic setup','backups'=>'Backup & restore'
     ];
@@ -44,6 +45,8 @@ final class Application
         if (!$access->allowsAction($task) || !$this->clinic->assigned($access,$task,new Input($_POST))) {
             Access::deny();
         }
+        $result=(new Operations($this->clinic))->handle($task,$_POST,$_SESSION['user']);
+        if ($result) $this->redirect(...$result);
         $result=(new WorkforceActions($this->clinic))->handle($access,$task,$_POST,$_FILES);
         if ($result) $this->redirect(...$result);
         if ($task === 'patient' && $page === 'admission') {
@@ -121,6 +124,29 @@ final class Application
         $me=$access->person;
         $pages=array_filter($pages,[$access,'page'],ARRAY_FILTER_USE_KEY);
         $shift=$clinic->attendance->current($me['user_id']);
+        if ($page==='payroll') {
+            try {
+                $month=Payroll::month((string)($_GET['month']??date('Y-m')));
+            } catch (DomainException $e) {
+                $error=$e->getMessage();
+                $month=date('Y-m-01');
+            }
+            $register=$clinic->payroll->register($month);
+        }
+        if (in_array($page,['inventory','pos'],true)) {
+            $stock=$clinic->inventory->items();
+            $view=$_GET['view']??'items';
+            if ($page==='inventory') $lots=$clinic->inventory->lots();
+            if ($view==='history') {
+                try {
+                    $period=new ReportPeriod((string)($_GET['start']??date('Y-m-01')),(string)($_GET['end']??$today));
+                } catch (DomainException $e) {
+                    $period=ReportPeriod::month();
+                    $error=$e->getMessage();
+                }
+                $moves=$clinic->inventory->movements($period,$page==='pos');
+            }
+        }
         if ($page==='attendance') {
             $day=min($today,$day);
             $scope=$access->can('supervise') ? null : $me['user_id'];

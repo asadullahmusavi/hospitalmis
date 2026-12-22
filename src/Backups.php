@@ -89,7 +89,11 @@ final class Backups
     {
         rewind($file);
         $stream=new BackupStream($file,$passphrase,false);
-        if ($stream->pull()!==$schema) BackupStream::invalid();
+        $saved=$stream->pull();
+        // The previous release ended at activity_log. Accept this exact earlier layout.
+        $legacy=array_slice($schema,0,array_search('activity_log',array_keys($schema),true)+1,true);
+        if ($saved===$legacy) $schema=$legacy;
+        if ($saved!==$schema) BackupStream::invalid();
         foreach ($schema as $table=>$columns) {
             $fields='`'.implode('`,`',$columns).'`';
             $marks=implode(',',array_fill(0,count($columns),'?'));

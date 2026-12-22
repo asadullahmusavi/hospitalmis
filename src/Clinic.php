@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 final class Clinic
 {
+    public readonly Payroll $payroll;
+    public readonly Inventory $inventory;
     public readonly Staff $staff;
     public readonly Attendance $attendance;
     public readonly Backups $backups;
@@ -18,6 +20,8 @@ final class Clinic
 
     public function __construct(private readonly Database $db)
     {
+        $this->payroll=new Payroll($db);
+        $this->inventory=new Inventory($db);
         $this->staff = new Staff($db);
         $this->attendance = new Attendance($db);
         $this->backups = new Backups($db);

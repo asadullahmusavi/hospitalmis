@@ -27,7 +27,7 @@ final class Expenses
     public function void(Input $input, int $user): void
     {
         $changed = $this->db->query(
-            'UPDATE expenses SET voided_at=NOW(),voided_by=?,void_reason=? WHERE id=? AND voided_at IS NULL',
+            'UPDATE expenses SET voided_at=NOW(),voided_by=?,void_reason=? WHERE id=? AND voided_at IS NULL AND id NOT IN (SELECT expense_id FROM payslips)',
             [$user,$input->text('reason',250),$input->id()]
         );
         if (!$changed->rowCount()) {
@@ -38,7 +38,7 @@ final class Expenses
     public function ledger(ReportPeriod $period): array
     {
         return $this->db->query(
-            'SELECT * FROM expenses WHERE spent_on>=? AND spent_on<? ORDER BY spent_on DESC,id DESC',
+            'SELECT *,EXISTS(SELECT 1 FROM payslips WHERE expense_id=expenses.id) locked FROM expenses WHERE spent_on>=? AND spent_on<? ORDER BY spent_on DESC,id DESC',
             $period->bounds()
         )->fetchAll();
     }

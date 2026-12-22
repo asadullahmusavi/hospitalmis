@@ -48,6 +48,8 @@ final class Database
 
     public function transaction(callable $work): mixed
     {
+        // Nested services share the outer transaction and propagate failures to its owner.
+        if ($this->db->inTransaction()) return $work();
         $this->db->beginTransaction();
         try {
             $result = $work();

@@ -36,7 +36,7 @@ $peak = max(1, max(array_column($trend,'received')), max(array_column($trend,'sp
           <?php endforeach ?>
         </div>
       </div>
-      <small>Net cash flow equals payments received minus expenses paid. Unpaid fees are excluded.</small>
+      <small>Net cash flow includes treatment receipts and POS sales minus paid expenses, including payroll. Unpaid fees are excluded.</small>
     </section>
     <?php foreach (['spent'=>'Spending by category','received'=>'Collections by method','billed'=>'Fees by service'] as $key=>$titleText): ?>
       <section class="panel breakdown">

@@ -77,14 +77,20 @@ export function filterRecords(input) {
   function refresh() {
     const query = input.value.trim().toLowerCase()
     let count = 0
+    let total = 0
+    const summary = section.querySelector('[data-visible-total]')
     for (const row of rows) {
       row.hidden =
         (stage && row.dataset.state !== stage) ||
         (category?.value && row.dataset.category !== category.value) ||
         (dentist?.value && row.dataset.dentist !== dentist.value) ||
         !row.textContent.toLowerCase().includes(query)
-      if (!row.hidden) count++
+      if (!row.hidden) {
+        count++
+        if (summary) total += Number(row.dataset.amount)
+      }
     }
+    if (summary) summary.textContent = total.toLocaleString('en-US') + ' AFN'
     section.querySelector('.no-results').hidden = count > 0
     for (const el of buttons) el.setAttribute('aria-pressed', el.dataset.stage === stage)
   }

@@ -37,7 +37,7 @@ require __DIR__.'/partials/metrics.php';
             <td><?=h($entry['category'])?></td><td><?=h($entry['method'])?></td>
             <td class="amount"><?=money($entry['amount'])?></td>
             <td><span class="badge <?=$isVoid?'Cancelled':'Completed'?>"><?=$isVoid?'Void':'Paid'?></span></td>
-            <td><?php if (!$isVoid): ?>
+            <td><?php if (!$isVoid && !$entry['locked']): ?>
               <button class="link" data-open="void-expense<?=$entry['id']?>">Void</button>
               <?php $voidTask='void-expense'; $voidId=$entry['id']; $subject='expense'; require __DIR__.'/partials/void.php'; ?>
             <?php endif ?></td>

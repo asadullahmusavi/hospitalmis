@@ -8,7 +8,7 @@ if (isset($visits)) {
     $metrics[]=['schedule','Visits today',$total];
 }
 if (isset($stats)) {
-    $metrics[]=['wallet','Collected today',money($stats['collected'])];
+    $metrics[]=['wallet','Treatment receipts today',money($stats['collected'])];
     $metrics[]=['billing','Outstanding',money($stats['billed']-$stats['paid'])];
 } elseif (isset($visits)) {
     $metrics[]=['clock','Waiting',$flow['Waiting']??0];

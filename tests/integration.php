@@ -204,3 +204,46 @@ $c->staff->save($admin,['id'=>$employee,'active'=>'0','new_password'=>'']+$creat
 check($c->staff->identity($employee,$key)===null);
 reject(fn()=>$c->staff->authenticate($create['username'],'ChangedPassword123'));
 echo "Permissions, admin protection, attendance, password rotation and session revocation passed.\n";
+
+check(!$front->page('payroll') && !$front->page('inventory') && !$front->page('pos'));
+$doctor=$c->staff->save($admin,[
+    'username'=>'test.dentist','role'=>'dentist','dentist'=>1,'full_name'=>'Demo Dentist'
+]+$create);
+$c->attendance->adjust($admin,new Input([
+    'employee'=>$doctor,'work_day'=>'2020-01-05','start_time'=>'08:00','end_time'=>'16:00'
+]+$correction));
+$terms=['id'=>$doctor,'month'=>'2020-01','salary'=>20000,'hours_target'=>160,'bonus'=>100,'deduction'=>50,'rate'=>'12.50'];
+reject(fn()=>$c->payroll->configure(new Input(['id'=>$adminId]+$terms),$user));
+$c->payroll->configure(new Input($terms),$user);
+$preview=$c->payroll->register('2020-01-01')[$doctor];
+check($preview['earned']===1000 && $preview['commission']===188 && $preview['net']===1238);
+$pay=['id'=>$doctor,'month'=>'2020-01','expected'=>1238,'method'=>'Cash'];
+reject(fn()=>$c->payroll->pay(new Input(['expected'=>1237]+$pay),$user));
+$c->payroll->pay(new Input($pay),$user);
+reject(fn()=>$c->payroll->pay(new Input($pay),$user));
+reject(fn()=>$c->payroll->configure(new Input($terms),$user));
+$paid=$c->payroll->register('2020-01-01')[$doctor];
+check($paid['state']==='Paid' && $paid['net']===1238);
+reject(fn()=>$expenses->void(new Input(['id'=>$paid['expense_id'],'reason'=>'Test correction']),$user));
+echo "Attendance proration, commission rounding, stale totals and duplicate pay protection passed.\n";
+
+$stock=$c->inventory;
+$item=$stock->add(new Input(['sku'=>'TEST','name'=>'Demo','category'=>'Retail','unit'=>'Box','price'=>100,'minimum'=>2]));
+foreach ([-1,30,5] as $days) {
+    $stock->receive(new Input(['id'=>$item,'batch'=>'Lot '.$days,'expires'=>date('Y-m-d',strtotime("$days days")),
+        'cost'=>20,'quantity'=>3,'reason'=>'Fixture']),$user);
+}
+$checkout=fn($amount)=>new Input(['method'=>'Cash','receipt_key'=>bin2hex(random_bytes(16)),'expected'=>$amount]);
+$cart=$checkout(400);
+reject(fn()=>$stock->sell($checkout(399),[$item=>4],$user));
+reject(fn()=>$stock->sell($checkout(800),[$item=>4,"+$item"=>4],$user));
+$stock->sell($cart,[$item=>4],$user);
+$repeat=$checkout(100);
+$stock->sell($repeat,[$item=>1],$user);
+reject(fn()=>$stock->sell($repeat,[$item=>1],$user));
+$today=date('Y-m-d');
+$cash=$c->reports->summarize(new ReportPeriod($today,$today));
+check($cash['groups']['received']['POS · Cash']===500 && $cash['groups']['spent']['Payroll']===1238);
+reject(fn()=>$stock->sell($checkout(300),[$item=>3],$user));
+check(array_map('intval',$db->query('SELECT quantity FROM stock_lots WHERE item_id=? ORDER BY id',[$item])->fetchAll(PDO::FETCH_COLUMN))===[3,1,0]);
+echo "Expiry exclusion, earliest expiry allocation and overselling protection passed.\n";

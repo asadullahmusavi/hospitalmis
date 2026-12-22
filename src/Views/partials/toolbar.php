@@ -1,5 +1,11 @@
 <div class="actions">
-  <?php if ($page==='admission'): ?>
+  <?php if (in_array($page,['payroll','inventory','pos','attendance','expenses','billing','schedule'],true)): ?>
+    <button type="button" class="secondary" data-print-page><?=icon('print')?> Print</button>
+  <?php endif ?>
+  <?php if ($page==='inventory'): ?>
+    <button data-open="item"><?=icon('plus')?> New item</button>
+  <?php elseif (in_array($page,['payroll','pos','settings'],true)): ?>
+  <?php elseif ($page==='admission'): ?>
     <a class="button secondary" href="?p=patients<?=$pid?'&id='.$pid:''?>">Cancel</a>
     <button form="admission"><?=icon('check')?> <?=$pid?'Save changes':'Save patient'?></button>
   <?php elseif ($page==='reports'): ?>

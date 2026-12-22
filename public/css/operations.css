@@ -1,0 +1,293 @@
+[data-theme='lagoon'] {
+  --primary: #006e67;
+  --dark: #112f38;
+  --tint: #e3f5f0;
+}
+[data-theme='ocean'] {
+  --primary: #1558bd;
+  --dark: #112e57;
+  --tint: #e2eeff;
+  --surface: #f2f6fc;
+}
+[data-theme='iris'] {
+  --primary: #6540b6;
+  --dark: #302455;
+  --tint: #efeaff;
+  --surface: #f7f5fb;
+}
+[data-theme='forest'] {
+  --primary: #286545;
+  --dark: #173629;
+  --tint: #def2df;
+  --surface: #f3f7f2;
+}
+[data-theme='graphite'] {
+  --primary: #38475e;
+  --dark: #1a2535;
+  --tint: #e3e9f2;
+  --surface: #f2f4f6;
+}
+[data-theme='berry'] {
+  --primary: #a02759;
+  --dark: #4f203b;
+  --tint: #ffe3ef;
+  --surface: #faf4f7;
+}
+html[data-theme] {
+  --primary-hover: color-mix(in srgb, var(--primary), black 18%);
+}
+nav a[aria-current] {
+  color: var(--primary);
+}
+html[data-density='compact'] .records :is(td, th) {
+  padding-block: 6px;
+}
+html[data-density='roomy'] .records :is(td, th) {
+  padding-block: 19px;
+}
+html[data-font='large'] :is(td, label, button, input, select, textarea, nav a, .button) {
+  font-size: 15px;
+}
+.preferences > .stack,
+.basket > .stack {
+  padding: var(--pad);
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 15px;
+}
+.swatches button {
+  display: grid;
+  padding: 10px;
+  gap: 12px;
+  color: var(--text);
+  background: white;
+  border: 1px solid var(--line);
+}
+.swatches button[aria-pressed='true'] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary);
+  color: var(--primary);
+}
+.swatches button[aria-pressed='false'] svg {
+  visibility: hidden;
+}
+.mockup {
+  display: grid;
+  grid-template-columns: 26% 1fr 1fr;
+  gap: 7px;
+  height: 108px;
+  border-top: 17px solid var(--dark);
+  border-radius: 7px;
+  background: #f1f5f7;
+  padding: 7px;
+}
+.mockup i {
+  background: white;
+  border-radius: 5px;
+  position: relative;
+}
+.mockup i:first-child {
+  background: linear-gradient(white 10%, var(--tint) 10% 30%, white 30%);
+}
+.mockup i:nth-child(2) {
+  background: linear-gradient(white 50%, var(--primary) 50%);
+}
+.mockup i:last-child:after {
+  content: '';
+  position: absolute;
+  inset: 22% 16%;
+  border: 7px solid var(--tint);
+  border-top-color: var(--primary);
+  border-right-color: var(--primary);
+  border-radius: 50%;
+}
+.checkout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 31%);
+  gap: var(--gap);
+  align-items: start;
+}
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+  padding: 0 var(--pad) var(--pad);
+}
+.product-tile {
+  display: grid;
+  align-content: start;
+  justify-content: stretch;
+  gap: 5px;
+  padding: 13px;
+  background: white;
+  border: 1px solid var(--line);
+  text-align: left;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.product-tile strong {
+  font-size: 14px;
+  margin-top: 6px;
+}
+.product-tile small {
+  font-weight: 450;
+}
+.product-tile .row:last-child {
+  border-top: 1px solid var(--line);
+  margin-top: 7px;
+  padding-top: 9px;
+  color: var(--primary);
+}
+.product-tile:hover:not(:disabled) {
+  background: var(--tint);
+  border-color: var(--primary);
+}
+.product-tile:disabled {
+  background: var(--surface);
+}
+.available {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.available input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+.basket {
+  position: sticky;
+  top: calc(var(--bar) + 10px);
+  border-top: 3px solid var(--primary);
+}
+#order-total {
+  color: var(--primary);
+  font-size: 22px;
+}
+#cart-lines {
+  max-height: 39vh;
+  overflow: auto;
+  color: var(--muted);
+  font-size: 13px;
+}
+.cart-line {
+  display: grid;
+  gap: 9px;
+  border-bottom: 1px solid var(--line);
+  padding-block: 11px;
+}
+.cart-line input,
+.cart-line button {
+  width: 36px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  text-align: center;
+}
+.cart-line input::-webkit-inner-spin-button {
+  display: none;
+}
+.cart-line button {
+  background: var(--tint);
+  color: var(--primary);
+}
+.paper h2 {
+  margin-top: 18px;
+}
+.paper small {
+  display: block;
+}
+@media (max-width: 800px) {
+  .checkout {
+    grid-template-columns: 1fr;
+  }
+  .products {
+    max-height: 46vh;
+    overflow: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .preferences .pair {
+    grid-template-columns: 1fr;
+  }
+  .catalog input[type='search'] {
+    width: 100%;
+  }
+}
+@media print {
+  .app.page-print .workspace {
+    display: block !important;
+    margin: 0;
+  }
+  .page-print
+    :is(
+      header .actions,
+      .filters,
+      .casebar,
+      button,
+      .ok,
+      .error,
+      .panel-head input,
+      .period,
+      .shift form,
+      .matrix-note,
+      .calendar
+    ) {
+    display: none !important;
+  }
+  .page-print :is(.scroll, .records, #cart-lines, .products) {
+    max-height: none;
+    overflow: visible;
+  }
+  .page-print .records :is(td, th) {
+    padding: 6px;
+    font-size: 10px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .page-print .records tr {
+    break-inside: avoid;
+  }
+  .page-print .panel {
+    box-shadow: none;
+  }
+  .page-print .basket {
+    position: static;
+  }
+  .page-print .checkout {
+    display: block;
+  }
+  .page-print .catalog {
+    display: none;
+  }
+  .page-print .records th {
+    position: static;
+  }
+  .page-print header {
+    min-height: 40px;
+  }
+  .paper {
+    max-height: none !important;
+  }
+}
+
+.product-tile .role-icon {
+  color: var(--primary);
+  background: var(--tint);
+  border-radius: 10px;
+}
+.product-tile[aria-pressed="true"] {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.product-tile .low-units { color: #9a5000; font-weight: 650; }
+.product-tile [data-cart-count] { font-size: 12px; font-weight: 650; color: var(--primary); }
+[data-cart-count]:empty, .printed-period { display: none; }
+@media print {
+  .page-print .printed-period { display: block; }
+  .page-print .records table:has(td:last-child > [data-open]:only-child) tr > :last-child {
+    display: none;
+  }
+}

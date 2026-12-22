@@ -12,6 +12,9 @@ final class FinancialReport
             "SELECT DATE(paid_at) day_key, 'received' kind, method label, SUM(amount) total
              FROM payments WHERE paid_at>=? AND paid_at<? GROUP BY DATE(paid_at),method
              UNION ALL
+             SELECT DATE(sold_at), 'received', CONCAT('POS · ',method), SUM(amount)
+             FROM sales WHERE sold_at>=? AND sold_at<? GROUP BY DATE(sold_at),method
+             UNION ALL
              SELECT spent_on, 'spent', category, SUM(amount)
              FROM expenses WHERE spent_on>=? AND spent_on<? AND voided_at IS NULL GROUP BY spent_on,category
              UNION ALL
@@ -20,7 +23,7 @@ final class FinancialReport
              JOIN services s ON s.id=a.service_id
              WHERE a.starts_at>=? AND a.starts_at<? GROUP BY DATE(a.starts_at),s.name
              ORDER BY day_key",
-            array_merge($period->bounds(), $period->bounds(), $period->bounds())
+            array_merge($period->bounds(), $period->bounds(), $period->bounds(), $period->bounds())
         );
 
         $daily = [];

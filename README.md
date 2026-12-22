@@ -28,14 +28,14 @@ Existing installations keep the administrator account and credentials. The first
 
 1. Open **Team → Staff accounts → Add employee**. Enter a name, username, role and initial password. Each employee has one role. For a dentist, first create the clinical profile in **Clinic setup**, then link it to the login. An existing dentist profile does not automatically grant sign-in access.
 2. Give the initial password to the employee privately. Each staff member can change it under **My account → Change password**. An administrator can edit other employees, reset passwords or disable accounts. Changes invalidate the employee's existing sessions. Administrators cannot change their own role or disable themselves.
-3. Open **Roles & permissions**. Each ring shows the number of enabled permissions out of ten configurable areas. Click a role card to filter its employees. Switches affect everyone with the role. Linked switches turn on prerequisites or turn off dependent access. Review the changes and choose **Save permissions**. The next request reads the new policy.
+3. Open **Roles & permissions**. Each ring shows the number of enabled permissions out of thirteen configurable areas. Click a role card to filter its employees. Switches affect everyone with the role. Linked switches turn on prerequisites or turn off dependent access. Review the changes and choose **Save permissions**. The next request reads the new policy.
 
 | Role | Default access |
 | --- | --- |
 | Administrator | All areas. Staff accounts, role editing, clinic setup and database backups remain administrator-only. |
 | Dentist | Patient directory, admission, appointments, charts, plans, treatment, prescriptions and X-rays. Dentists can complete their assigned visits and issue and void their own prescriptions. |
 | Receptionist | Patient demographics, registration, appointments and check-in. Demographic edits preserve clinical notes, allergies and chart selections. |
-| Accountant | Invoices, collections, expenses, reports and financial export. Billing includes the patient identity and service without treatment notes. |
+| Accountant | Invoices, collections, expenses, reports, financial export, payroll and point of sale. Billing includes the patient identity and service without treatment notes. |
 
 All roles have an overview, a password change form and personal attendance. Anyone granted clinical access can see clinic-wide charts. Restrict clinical and financial access to authorized staff. The role matrix controls areas of work, with one setting per area. The activity panel shows the latest account, permission, attendance correction and recovery events.
 
@@ -161,3 +161,16 @@ For recovery checks run the integration and image tests first. Set DENTA_BACKUPS
 ## Scope
 
 Denta MIS runs on localhost using the PHP development server. It supports one clinic, fixed half-hour appointments and one service per visit. Use fictional data for evaluation. Before using identifiable patient data, review deployment security, database permissions, audit coverage, backup retention, privacy requirements and recovery procedures. Keep credentials, exports, backups and patient information out of Git.
+
+## Payroll, inventory and point of sale
+
+Back up the database before updating. The launcher creates missing tables. Existing role permissions are preserved. Sign in as an administrator and grant Payroll, Inventory or Point of sale as appropriate in **Roles & permissions**. Payroll access includes viewing everyone's compensation and recording salary expenses. Restoring a previous release's backup replaces the database and leaves the new tables empty.
+
+1. Check **Attendance** for missing or incomplete shifts. Link each dentist to a staff account. In **Payroll**, choose a month and set each employee's salary, scheduled hours, commission percentage, bonus and deduction for that month. Review the calculation before recording payment. A closed month, no open shifts and positive net pay are required.
+2. Salary is prorated by completed hours and capped at the monthly salary. Commission covers treatment money received in the month for the linked dentist, including partial payments on older visits. Review leave, overtime, taxes and other adjustments manually. Recording payment creates a single expense dated today and freezes the payslip. It does not transfer funds. Paid entries cannot be edited or voided in the app.
+3. In **Inventory**, create a product and receive each batch with quantity, unit cost and optional expiry. Set the retail price to zero for internal supplies. Record patient use, loss or disposal with **Remove units** and a reason. Enter supplier payments separately in **Expenses**. Valuation uses remaining usable stock at purchase cost.
+4. In an empty demo inventory, administrators can add 16 fictional products with AFN prices and example batches. Use a separate test database. These records affect stock counts.
+5. In **Point of sale**, search by SKU or name, choose a category and optionally show only available products. Enter adds a single matching product. Check quantities and payment method, then record money already received. Reprint under **Receipts**. Financial reports separate POS receipts by payment method. Billing shows treatment money only.
+6. Use **Appearance** for six palettes, three density settings and larger text. These are saved per browser. Use the Print button after filtering a list. Open individual receipts and payslips for document printing.
+
+See [Calculation and processing rules](ALGORITHMS.md) for examples and implementation details.

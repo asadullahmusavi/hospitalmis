@@ -268,3 +268,78 @@ CREATE TABLE IF NOT EXISTS activity_log (
  summary VARCHAR(300) NOT NULL,
  occurred_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS payroll_terms (
+ employee_id INT NOT NULL,
+ pay_month DATE NOT NULL,
+ salary INT UNSIGNED NOT NULL,
+ hours_target SMALLINT UNSIGNED NOT NULL,
+ rate SMALLINT UNSIGNED NOT NULL,
+ bonus INT UNSIGNED NOT NULL,
+ deduction INT UNSIGNED NOT NULL,
+ dentist_id INT NULL,
+ PRIMARY KEY(employee_id,pay_month),
+ UNIQUE(pay_month,dentist_id),
+ FOREIGN KEY(employee_id) REFERENCES employees(user_id),
+ FOREIGN KEY(dentist_id) REFERENCES dentists(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS payslips (
+ employee_id INT NOT NULL,
+ pay_month DATE NOT NULL,
+ expense_id INT NOT NULL UNIQUE,
+ worked INT UNSIGNED NOT NULL,
+ collections BIGINT UNSIGNED NOT NULL,
+ earned INT UNSIGNED NOT NULL,
+ commission INT UNSIGNED NOT NULL,
+ PRIMARY KEY(employee_id,pay_month),
+ FOREIGN KEY(employee_id,pay_month) REFERENCES payroll_terms(employee_id,pay_month),
+ FOREIGN KEY(expense_id) REFERENCES expenses(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS stock_items (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ sku VARCHAR(40) NOT NULL UNIQUE,
+ name VARCHAR(100) NOT NULL,
+ category VARCHAR(50) NOT NULL,
+ unit VARCHAR(30) NOT NULL,
+ reorder_level INT UNSIGNED NOT NULL,
+ price INT UNSIGNED NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS stock_lots (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ item_id INT NOT NULL,
+ batch VARCHAR(50) NOT NULL,
+ expires DATE NULL,
+ cost INT UNSIGNED NOT NULL,
+ quantity INT UNSIGNED NOT NULL,
+ UNIQUE(item_id,batch),
+ FOREIGN KEY(item_id) REFERENCES stock_items(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS sales (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ receipt_key CHAR(32) NOT NULL UNIQUE,
+ sold_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ method VARCHAR(20) NOT NULL,
+ amount INT UNSIGNED NOT NULL,
+ cashier INT NOT NULL,
+ INDEX(sold_at),
+ FOREIGN KEY(cashier) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS stock_moves (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ lot_id INT NOT NULL,
+ sale_id INT NULL,
+ delta INT NOT NULL,
+ price INT UNSIGNED NOT NULL,
+ reason VARCHAR(150) NOT NULL,
+ recorded_by INT NOT NULL,
+ moved_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ INDEX(moved_at),
+ FOREIGN KEY(lot_id) REFERENCES stock_lots(id),
+ FOREIGN KEY(sale_id) REFERENCES sales(id),
+ FOREIGN KEY(recorded_by) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
