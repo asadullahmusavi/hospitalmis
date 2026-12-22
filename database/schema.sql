@@ -1,0 +1,66 @@
+CREATE TABLE IF NOT EXISTS users (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ username VARCHAR(50) NOT NULL UNIQUE,
+ password_hash VARCHAR(255) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS patients (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(100) NOT NULL,
+ phone VARCHAR(16) NOT NULL,
+ dob DATE NOT NULL,
+ city VARCHAR(80) NOT NULL,
+ allergies VARCHAR(250) NOT NULL DEFAULT '',
+ registered_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+ INDEX(phone), INDEX(name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS dentists (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(100) NOT NULL,
+ specialty VARCHAR(80) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS services (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(100) NOT NULL UNIQUE,
+ price INT NOT NULL CHECK(price >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS appointments (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ patient_id INT NOT NULL,
+ dentist_id INT NOT NULL,
+ service_id INT NOT NULL,
+ starts_at DATETIME NOT NULL,
+ status ENUM('Booked','Completed','Cancelled') NOT NULL DEFAULT 'Booked',
+ active_slot DATETIME GENERATED ALWAYS AS (IF(status='Cancelled',NULL,starts_at)) STORED,
+ UNIQUE(dentist_id,active_slot), UNIQUE(patient_id,active_slot),
+ INDEX(starts_at),
+ FOREIGN KEY(patient_id) REFERENCES patients(id),
+ FOREIGN KEY(dentist_id) REFERENCES dentists(id),
+ FOREIGN KEY(service_id) REFERENCES services(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS treatments (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ appointment_id INT NOT NULL UNIQUE,
+ tooth CHAR(2),
+ notes TEXT NOT NULL,
+ fee INT NOT NULL CHECK(fee >= 0),
+ recorded_by INT NOT NULL,
+ FOREIGN KEY(appointment_id) REFERENCES appointments(id),
+ FOREIGN KEY(recorded_by) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS payments (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ treatment_id INT NOT NULL,
+ amount INT NOT NULL CHECK(amount > 0),
+ method ENUM('Cash','Card','Transfer') NOT NULL,
+ paid_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ received_by INT NOT NULL,
+ INDEX(paid_at),
+ FOREIGN KEY(treatment_id) REFERENCES treatments(id),
+ FOREIGN KEY(received_by) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

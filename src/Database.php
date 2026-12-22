@@ -1,0 +1,44 @@
+<?php
+declare(strict_types=1);
+
+final class Database
+{
+    private PDO $db;
+
+    public function __construct()
+    {
+        $host = getenv('DB_HOST') ?: 'db';
+        $this->db = new PDO("mysql:host=$host;dbname=denta;charset=utf8mb4",
+            getenv('DB_USER') ?: 'denta', getenv('DB_PASSWORD') ?: '', [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES => false
+            ]);
+        $this->db->exec("SET time_zone='+04:30'");
+    }
+
+    public function query(string $sql, array $args=[]): PDOStatement
+    {
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($args);
+        return $stmt;
+    }
+
+    public function transaction(callable $work): void
+    {
+        $this->db->beginTransaction();
+        try {
+            $work();
+            $this->db->commit();
+        } catch (Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+    }
+
+    public function install(): void
+    {
+        $this->db->exec(file_get_contents(__DIR__.'/../database/schema.sql'));
+    }
+
+}
