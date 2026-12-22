@@ -7,8 +7,9 @@ final class Database
 
     public function __construct()
     {
-        $host = getenv('DB_HOST') ?: 'db';
-        $this->db = new PDO("mysql:host=$host;dbname=denta;charset=utf8mb4",
+        $host = getenv('DB_HOST') ?: '127.0.0.1';
+        $port = (int)(getenv('DB_PORT') ?: 3306);
+        $this->db = new PDO("mysql:host=$host;port=$port;dbname=denta;charset=utf8mb4",
             getenv('DB_USER') ?: 'denta', getenv('DB_PASSWORD') ?: '', [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,

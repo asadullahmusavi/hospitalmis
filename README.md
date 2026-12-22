@@ -4,28 +4,25 @@ A single-clinic dental management application for Afghanistan. PHP 8.4 classes u
 
 ## Start on Windows
 
-Install Git for Windows and Docker Desktop with Linux containers. Start Docker Desktop, then paste this into PowerShell.
+On x64 Windows with Git and internet access, run this once in PowerShell.
 
 ```powershell
 Set-Location ([Environment]::GetFolderPath('Desktop'))
 git clone https://github.com/asadullahmusavi/hospitalmis.git DentaMIS
-if ($LASTEXITCODE -ne 0) { throw 'Clone failed. Check Git or the existing DentaMIS folder.' }
-Set-Location .\DentaMIS
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start.ps1
+if ($LASTEXITCODE -eq 0) { & .\DentaMIS\DentaMIS.cmd }
 ```
 
-The first launch downloads images, builds PHP with pdo_mysql, creates the schema and opens [Denta MIS](http://127.0.0.1:8080). Sign in as **admin** with the generated password printed in PowerShell. The password is the full value after the first equals sign. Keep the local .env file private and retain it across restarts. Changing ADMIN_PASSWORD after initialization does not reset the stored login.
-
-By default the database starts with 12 fictional Afghan patients, 3 dentists, 6 example services, 44 appointments, 33 completed visits and 33 sample payments. Names and mobile numbers are illustrative. Do not contact them. To omit demo patients, dentists and visits, append `-EmptyClinic` to the Start.ps1 command on the first run. This retains the example service catalog.
-
-### Later sessions
+For an existing Desktop copy, update and start with this single line.
 
 ```powershell
-Set-Location (Join-Path ([Environment]::GetFolderPath('Desktop')) 'DentaMIS')
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start.ps1
+Set-Location -LiteralPath (Join-Path ([Environment]::GetFolderPath('Desktop')) 'DentaMIS') -ErrorAction Stop; git pull --ff-only origin main; if ($LASTEXITCODE -eq 0) { & .\DentaMIS.cmd }
 ```
 
-Run `docker compose stop` from the same folder to stop the app. The named MySQL volume persists. Removing the volume deletes the clinic records. Keep the folder name stable because Compose uses it to identify the project. Use `docker compose logs web` for startup errors. Check that port 8080 is free.
+For later sessions, double-click **DentaMIS.cmd**. Keep the window open and press Ctrl+C to stop. The first run downloads about 315 MB of PHP and MySQL ZIP archives, checks SHA-256 hashes, extracts them under `%LOCALAPPDATA%\DentaMIS`, and prepares a local database. No global server installation is required. If a runtime DLL is missing, install the [Microsoft x64 Visual C++ runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) and retry.
+
+The launcher opens [Denta MIS](http://127.0.0.1:8080). Sign in as **admin** with the password printed in the window. Keep the entire local application data folder private. It contains the database, credentials.json, and MySQL logs. Changing the password in the JSON file does not reset the database login. The launcher uses localhost ports 8080 and 33306 and shares one database across checkouts under the same Windows account. It does not migrate previous installations.
+
+By default the database starts with 12 fictional Afghan patients, 3 dentists, 6 example services, 44 appointments, 33 completed visits and 33 sample payments. Do not contact the sample numbers. For an empty clinic, run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start.ps1 -EmptyClinic` in the project folder on the very first run. This retains the service catalog.
 
 ## Try the workflow
 
@@ -53,12 +50,7 @@ Each completed visit has one treatment, which also serves as its invoice. Its fe
 
 ## Integration checks
 
-Use a disposable database. The test inserts records. From the project folder after initial setup, run the following once with the separate project name shown. The test service has no published web port.
-
-```powershell
-docker compose -p dentatest run --rm -e DENTA_TEST=yes -e DEMO_DATA=1 web sh -c "php database/setup.php && php tests/integration.php"
-docker compose -p dentatest stop
-```
+On a separate test machine with PHP 8.4 and pdo_mysql, provision a disposable MySQL database named denta. Set DB_HOST, DB_PORT, DB_USER, DB_PASSWORD and ADMIN_PASSWORD for the test instance. Run `php database/setup.php` with demo data enabled. Then set DENTA_TEST=yes and run `php tests/integration.php` once. The test writes records.
 
 ## Scope
 
