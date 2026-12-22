@@ -42,3 +42,5 @@ $c->transaction(function() use ($c) {
         }
     }
 });
+
+(new Staff($c))->provision();

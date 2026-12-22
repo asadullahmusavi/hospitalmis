@@ -82,8 +82,29 @@ class PatientLookup {
 
 export function setupDesktop() {
   const lookup = document.querySelector('#lookup')
-  if (!lookup) return
-  new PatientLookup(lookup)
+  if (!document.body.classList.contains('app')) return
+  if (lookup) new PatientLookup(lookup)
+  const account = document.querySelector('.account')
+  const filter = document.querySelector('#nav-filter')
+  const groups = [...document.querySelectorAll('.nav-group')]
+  filter.oninput = () => {
+    for (const group of groups) {
+      for (const link of group.querySelectorAll('a')) {
+        link.hidden = !link.textContent.toLowerCase().includes(filter.value.toLowerCase().trim())
+      }
+      group.hidden = !group.querySelector('a:not([hidden])')
+    }
+    document.querySelector('nav .no-results').hidden = groups.some((group) => !group.hidden)
+  }
+  filter.onkeydown = (e) => {
+    if (e.key === 'Enter') document.querySelector('nav a:not([hidden])')?.click()
+  }
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.account') || e.target.closest('[data-open]')) account.open = false
+  })
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') account.open = false
+  })
   const desktop = matchMedia('(min-width:901px)')
   const toggle = document.querySelector('#toggle-sidebar')
   function syncSidebar() {

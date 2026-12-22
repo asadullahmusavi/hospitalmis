@@ -20,7 +20,7 @@
             <td><span class="badge <?=$rx['voided_at']?'Cancelled':'Completed'?>"><?=$rx['voided_at']?'Void':'Recorded'?></span></td>
             <td><div class="actions">
               <button class="link" data-open="rx<?=$rxId?>"><?=$rx['voided_at']?'View':'View & print'?></button>
-              <?php if (!$rx['voided_at']): ?><button class="bare text-action" data-open="void-rx<?=$rxId?>">Void</button><?php endif ?>
+              <?php if (!$rx['voided_at'] && $access->assigned($rx['dentist_id'])): ?><button class="bare text-action" data-open="void-rx<?=$rxId?>">Void</button><?php endif ?>
             </div></td>
           </tr>
         <?php endforeach ?>
@@ -41,7 +41,7 @@
       <div class="pair">
         <label>Prescribing dentist<select required name="dentist">
           <option value="">Choose dentist</option>
-          <?php foreach ($dentists as $d): ?><option value="<?=$d['id']?>"><?=h($d['name'])?></option><?php endforeach ?>
+          <?php foreach ($dentists as $d): if (!$access->assigned($d['id'])) continue; ?><option value="<?=$d['id']?>"><?=h($d['name'])?></option><?php endforeach ?>
         </select></label>
         <label>Issue date<input type="date" required name="issued" value="<?=$today?>" max="<?=$today?>"></label>
       </div>
@@ -88,7 +88,7 @@
       <button class="print"><?=icon('print')?> Print prescription</button>
     <?php endif ?>
   </dialog>
-  <?php if (!$rx['voided_at']):
+  <?php if (!$rx['voided_at'] && $access->assigned($rx['dentist_id'])):
     $voidTask='void-rx'; $voidId=$rxId; $subject='prescription'; require __DIR__.'/partials/void.php';
   endif ?>
 <?php endforeach ?>

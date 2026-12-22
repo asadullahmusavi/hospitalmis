@@ -42,7 +42,7 @@ final class PatientRecords
         )->fetch();
     }
 
-    public function save(array $data, int $user, int $id = 0): int
+    public function save(array $data, int $user, int $id = 0, bool $clinical = true): int
     {
         $input = new Input($data);
         $phone = preg_replace('/[ ()-]/', '', $input->text('phone', 30));
@@ -58,6 +58,16 @@ final class PatientRecords
             $input->text('city', 80), $input->text('allergies', 250, true)
         ];
         $concern = $input->text('concern', 500, true);
+        if (!$clinical) {
+            // Keep allergies and chart data intact during front desk edits.
+            array_pop($fields);
+            if ($id) {
+                $this->db->query('UPDATE patients SET name=?, phone=?, dob=?, city=? WHERE id=?',[...$fields,$id]);
+                return $id;
+            }
+            $this->db->query('INSERT INTO patients(name,phone,dob,city) VALUES(?,?,?,?)',$fields);
+            return $this->db->insertId();
+        }
         $selection = ToothSelection::fromForm($data['teeth'] ?? []);
 
         $findings = $data['findings'] ?? [];

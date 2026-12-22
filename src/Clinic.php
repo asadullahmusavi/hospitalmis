@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 final class Clinic
 {
+    public readonly Staff $staff;
+    public readonly Attendance $attendance;
+    public readonly Backups $backups;
     public readonly PatientRecords $patients;
     public readonly Appointments $appointments;
     public readonly CarePlan $plans;
@@ -15,6 +18,9 @@ final class Clinic
 
     public function __construct(private readonly Database $db)
     {
+        $this->staff = new Staff($db);
+        $this->attendance = new Attendance($db);
+        $this->backups = new Backups($db);
         $this->patients = new PatientRecords($db);
         $this->appointments = new Appointments($db);
         $this->plans = new CarePlan($db);
@@ -28,11 +34,19 @@ final class Clinic
 
     public function authenticate(string $username, string $password): int
     {
-        $user = $this->db->query('SELECT * FROM users WHERE username=?', [$username])->fetch();
-        if (!$user || !password_verify($password, $user['password_hash'])) {
-            throw new DomainException('Incorrect username or password.');
-        }
-        return (int) $user['id'];
+        return $this->staff->authenticate($username,$password)[0];
+    }
+
+    public function assigned(Access $access,string $task,Input $input): bool
+    {
+        if ($access->person['role_code'] !== 'dentist') return true;
+        $dentist = match ($task) {
+            'prescribe' => $input->id('dentist'),
+            'void-rx' => $this->db->query('SELECT dentist_id FROM prescriptions WHERE id=?',[$input->id()])->fetchColumn(),
+            'complete' => $this->db->query('SELECT dentist_id FROM appointments WHERE id=?',[$input->id()])->fetchColumn(),
+            default => $access->person['dentist_id']
+        };
+        return $access->assigned((int)$dentist);
     }
 
     public function save(string $action, array $data, int $user): void

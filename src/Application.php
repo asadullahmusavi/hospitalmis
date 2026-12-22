@@ -6,7 +6,8 @@ final class Application
     private const PAGES = [
         'home' => 'Overview', 'patients' => 'Patients', 'admission' => 'Patient admission',
         'schedule' => 'Appointments', 'followups' => 'Follow-ups', 'billing' => 'Billing',
-        'expenses' => 'Expenses', 'reports' => 'Financial reports', 'clinic' => 'Clinic setup'
+        'expenses' => 'Expenses', 'reports' => 'Financial reports', 'attendance'=>'Attendance',
+        'staff'=>'Staff accounts','roles'=>'Roles & permissions','clinic'=>'Clinic setup','backups'=>'Backup & restore'
     ];
 
     public function __construct(private readonly Clinic $clinic) {}
@@ -18,19 +19,21 @@ final class Application
         exit;
     }
 
-    private function submit(string $task, string $page, int $id): never
+    private function submit(string $task, string $page, int $id, ?Access $access): never
     {
         if (!hash_equals($_SESSION['token'], (string) ($_POST['token'] ?? ''))) {
             http_response_code(403);
             exit('Refresh and try again.');
         }
         if ($task === 'login') {
-            $_SESSION['user'] = $this->clinic->authenticate(trim($_POST['username']), $_POST['password']);
+            [$_SESSION['user'],$_SESSION['session_key']]=$this->clinic->staff->authenticate(
+                trim($_POST['username']??''),$_POST['password']??''
+            );
             session_regenerate_id(true);
             unset($_SESSION['token']);
             $this->redirect('/');
         }
-        if (!isset($_SESSION['user'])) {
+        if (!$access) {
             $this->redirect('/');
         }
         if ($task === 'logout') {
@@ -38,8 +41,13 @@ final class Application
             session_destroy();
             $this->redirect('/');
         }
+        if (!$access->allowsAction($task) || !$this->clinic->assigned($access,$task,new Input($_POST))) {
+            Access::deny();
+        }
+        $result=(new WorkforceActions($this->clinic))->handle($access,$task,$_POST,$_FILES);
+        if ($result) $this->redirect(...$result);
         if ($task === 'patient' && $page === 'admission') {
-            $patient = $this->clinic->patients->save($_POST, $_SESSION['user'], $id);
+            $patient = $this->clinic->patients->save($_POST, $_SESSION['user'], $id, $access->can('care'));
             $this->redirect('/?p=patients&id=' . $patient, $id ? 'Patient updated.' : 'Patient admitted.');
         }
         $result = (new RecordActions($this->clinic))->handle(
@@ -61,6 +69,10 @@ final class Application
         $pages = self::PAGES;
         $page = isset($pages[$_GET['p'] ?? '']) ? $_GET['p'] : 'home';
         $pid = in_array($page, ['patients','admission']) ? (int) ($_GET['id'] ?? 0) : 0;
+        $access = isset($_SESSION['user'],$_SESSION['session_key'])
+            ? $this->clinic->staff->identity($_SESSION['user'],$_SESSION['session_key']) : null;
+        if (!$access) unset($_SESSION['user'],$_SESSION['session_key']);
+        if ($access && !$access->page($page)) Access::deny();
         $today = date('Y-m-d');
         $day = Input::validDate($_GET['day'] ?? '') ? $_GET['day'] : $today;
         $error = $task = '';
@@ -68,9 +80,9 @@ final class Application
             $task = $_POST['action'] ?? '';
             try {
                 if (!$_POST && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
-                    throw new DomainException('The upload was too large. Choose a JPEG or PNG up to 10 MB.');
+                    throw new DomainException('The upload exceeds the server limit. Check the file size.');
                 }
-                $this->submit($task, $page, $pid);
+                $this->submit($task, $page, $pid, $access);
             } catch (DomainException $e) {
                 $error = $e->getMessage();
             } catch (PDOException $e) {
@@ -79,19 +91,23 @@ final class Application
                     : 'Unable to save. Check the fields and try again.';
             }
         }
-        if (!isset($_SESSION['user'])) {
-            if (isset($_GET['image']) || isset($_GET['csv'])) {
+        if (!$access) {
+            if (isset($_GET['image']) || isset($_GET['csv']) || isset($_GET['backup'])) {
                 http_response_code(401);
                 return;
             }
+            $flash=$_SESSION['flash']??'';
+            unset($_SESSION['flash']);
             require __DIR__ . '/Views/login.php';
             return;
         }
         if ($page === 'patients' && $pid && isset($_GET['image'])) {
+            if (!$access->can('xrays')) Access::deny();
             $this->clinic->images->serve($pid, (int)$_GET['image'], isset($_GET['download']));
             return;
         }
         if (isset($_GET['busyTimes'])) {
+            if (!$access->can('schedule')) Access::deny();
             header('Content-Type: application/json');
             try {
                 echo json_encode($this->clinic->appointments->busyTimes(new Input($_GET)), JSON_THROW_ON_ERROR);
@@ -102,6 +118,35 @@ final class Application
             return;
         }
         $clinic = $this->clinic;
+        $me=$access->person;
+        $pages=array_filter($pages,[$access,'page'],ARRAY_FILTER_USE_KEY);
+        $shift=$clinic->attendance->current($me['user_id']);
+        if ($page==='attendance') {
+            $day=min($today,$day);
+            $scope=$access->can('supervise') ? null : $me['user_id'];
+            $roster=$clinic->attendance->day($day,$scope);
+            $month=$clinic->attendance->month($day,$scope);
+            if (isset($_GET['csv'])) {
+                $clinic->attendance->export($month);
+                return;
+            }
+        }
+        if ($page==='staff' || $page==='roles') {
+            $team=$clinic->staff->directory();
+            $permissions=$clinic->staff->permissions();
+            $activity=$clinic->staff->activity();
+        }
+        if ($page==='backups') {
+            if (isset($_GET['backup'])) {
+                try {
+                    $clinic->backups->download((string)$_GET['backup']);
+                } catch (DomainException $e) {
+                    http_response_code(404);
+                }
+                return;
+            }
+            $files=$clinic->backups->files();
+        }
         if (in_array($page, ['expenses','reports'], true)) {
             try {
                 $period = isset($_GET['start'], $_GET['end'])
@@ -122,7 +167,7 @@ final class Application
                 $trend = $clinic->reports->trend($period, $summary['daily']);
             }
         }
-        $patients = $clinic->patients->directory();
+        $patients = $access->can('directory') ? $clinic->patients->directory() : [];
         if ($pid && !isset($patients[$pid])) {
             $this->redirect('/?p=patients', 'Patient not found.');
         }
@@ -130,6 +175,8 @@ final class Application
         $tab = 'overview';
         if ($page === 'patients' && $pid) {
             $tab = in_array($_GET['tab'] ?? '', ['rx','xrays','history'], true) ? $_GET['tab'] : 'overview';
+            if ((in_array($tab,['rx','xrays'],true) && !$access->can($tab)) ||
+                ($tab==='history' && !$access->can('care') && !$access->can('schedule'))) Access::deny();
             $tabCounts = $clinic->patients->tabCounts($pid);
             if ($tab === 'rx') {
                 $prescriptions = $clinic->prescriptions->history($pid);
@@ -141,23 +188,23 @@ final class Application
         $dentists = $clinic->dentists();
         $services = $clinic->services();
         $visits = match ($page) {
-            'home' => $clinic->appointments->visits($today),
+            'home' => $access->can('schedule') ? $clinic->appointments->visits($today) : null,
             'schedule' => $clinic->appointments->visits($day),
-            'patients' => $pid && in_array($tab, ['overview','history'], true) ? $clinic->appointments->visits('', $pid, preview: $tab === 'overview') : null,
+            'patients' => $pid && ($access->can('care') || $access->can('schedule')) && in_array($tab, ['overview','history'], true) ? $clinic->appointments->visits('', $pid, preview: $tab === 'overview') : null,
             'billing' => $clinic->appointments->visits('', 0, true),
             default => null
         };
-        if ($page === 'home' || $page === 'billing') {
+        if (($page === 'home' && $access->can('billing')) || $page === 'billing') {
             $stats = $clinic->billing->totals();
         }
-        if ($page === 'home') {
+        if ($page === 'home' && $access->can('schedule')) {
             $week = $clinic->week();
         }
-        $dueCount = $clinic->plans->dueCount();
-        if ($page === 'followups' || ($page === 'patients' && $pid && $tab==='overview')) {
+        $dueCount = $access->can('care') ? $clinic->plans->dueCount() : 0;
+        if ($page === 'followups' || ($page === 'patients' && $pid && $tab==='overview' && $access->can('care'))) {
             $items = $clinic->plans->items($pid);
         }
-        $payments = ($page === 'billing' || ($pid && isset($visits))) ? $clinic->billing->history($pid) : [];
+        $payments = ($page === 'billing' || ($pid && isset($visits) && $access->can('billing'))) ? $clinic->billing->history($pid) : [];
         $flash = $_SESSION['flash'] ?? '';
         unset($_SESSION['flash']);
         require __DIR__ . '/Views/layout.php';

@@ -2,7 +2,7 @@
 $values = $task === 'patient' ? $_POST : ($person ?? []);
 $selected = is_array($values['teeth'] ?? null) ? array_filter($values['teeth'], 'is_string') : [];
 ?>
-<form id="admission" method="post" class="admission">
+<form id="admission" method="post" class="admission <?=!$access->can('care')?'demographic':''?>">
   <?php action('patient', $pid) ?>
   <section class="panel details">
     <div class="panel-head"><h2><?=icon('user')?> Patient information</h2></div>
@@ -22,6 +22,7 @@ $selected = is_array($values['teeth'] ?? null) ? array_filter($values['teeth'], 
         </label>
       </div>
     </div>
+    <?php if ($access->can('care')): ?>
     <div class="panel-head"><h2><?=icon('note')?> Clinical details</h2></div>
     <div class="stack">
       <label>Reason for visit
@@ -31,7 +32,8 @@ $selected = is_array($values['teeth'] ?? null) ? array_filter($values['teeth'], 
         <input name="allergies" maxlength="250" dir="auto" placeholder="List any known allergies" value="<?=h($values['allergies']??'')?>">
       </label>
     </div>
+    <?php endif ?>
   </section>
-  <?php require __DIR__.'/partials/chart.php' ?>
+  <?php if ($access->can('care')) require __DIR__.'/partials/chart.php' ?>
   <button class="mobile-save"><?=icon('check')?> <?=$pid?'Save changes':'Save patient'?></button>
 </form>

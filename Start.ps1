@@ -47,6 +47,7 @@ if (!(Test-ClinicPort $env:DB_PORT)) {
 }
 $base = Join-Path $env:LOCALAPPDATA 'DentaMIS'
 New-Item -ItemType Directory -Force -Path $base | Out-Null
+$env:DENTA_BACKUPS=Join-Path $base 'backups'
 $env:DENTA_CONFIG=Join-Path $base 'xampp.json'
 $env:DENTA_MYSQL=$mysql
 $env:DB_NAME='dentamis_xampp'
@@ -65,7 +66,11 @@ $settings = Get-Content -LiteralPath $env:DENTA_CONFIG -Raw | ConvertFrom-Json
 $env:DB_PASSWORD=$settings.db
 Remove-Item Env:DENTA_ROOT_PASSWORD,Env:DENTA_CONFIG,Env:DENTA_MYSQL -ErrorAction SilentlyContinue
 $url="http://127.0.0.1:$port"
-$web=Start-Process -FilePath $php -WorkingDirectory $PSScriptRoot -ArgumentList @('-d','display_errors=Off','-d','upload_max_filesize=10M','-d','post_max_size=12M','-S',"127.0.0.1:$port",'-t','public') -WindowStyle Hidden -PassThru
+$phpArgs=@('-d','display_errors=Off','-d','upload_max_filesize=128M','-d','post_max_size=132M','-S',"127.0.0.1:$port",'-t','public')
+if ((& $php -m) -notcontains 'sodium' -and (Test-Path (Join-Path $Xampp 'php\ext\php_sodium.dll'))) {
+    $phpArgs=@('-d','extension=sodium') + $phpArgs
+}
+$web=Start-Process -FilePath $php -WorkingDirectory $PSScriptRoot -ArgumentList $phpArgs -WindowStyle Hidden -PassThru
 try {
     for ($i=0; $i -lt 40; $i++) {
         Start-Sleep -Milliseconds 250
@@ -74,7 +79,6 @@ try {
     }
     $page=Invoke-WebRequest -UseBasicParsing -Uri $url -TimeoutSec 10
     if (!$page.Content.Contains('Clinic sign in')) { throw 'Sign-in page failed to load.' }
-    Write-Host "Login: admin   Password: $($settings.admin)"
     Write-Host "Open $url - keep this window open. Press Ctrl+C to stop the website."
     Start-Process $url
     while (!$web.HasExited) { Start-Sleep -Seconds 1 }

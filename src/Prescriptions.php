@@ -41,7 +41,7 @@ final class Prescriptions
     public function history(int $patient): array
     {
         $records = $this->db->query(
-            'SELECT id, patient_name, birth_date, dentist_name dentist, issued_on, notes, voided_at, void_reason
+            'SELECT id, dentist_id, patient_name, birth_date, dentist_name dentist, issued_on, notes, voided_at, void_reason
              FROM prescriptions WHERE patient_id=? ORDER BY issued_on DESC,id DESC', [$patient]
         )->fetchAll(PDO::FETCH_UNIQUE);
         if (!$records) {

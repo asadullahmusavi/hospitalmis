@@ -23,10 +23,10 @@ $progress = $items ? round(100*$completed/count($items)) : 0;
         </div>
         <div><?=money($item['estimate'])?><small>Estimate</small></div>
         <div>
-          <?php if ($item['starts_at']): ?>
+          <?php if ($item['starts_at'] && $access->can('schedule')): ?>
             <a href="?p=schedule&day=<?=substr($item['starts_at'],0,10)?>"><?=date('d M Y · H:i',strtotime($item['starts_at']))?></a>
           <?php else: ?>
-            Due <?=date('d M Y',strtotime($item['due_on']))?>
+            <?=$item['starts_at']?'Booked':'Due'?> <?=date('d M Y',strtotime($item['starts_at']??$item['due_on']))?>
           <?php endif ?>
           <small><?=$item['status']?></small>
         </div>

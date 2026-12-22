@@ -1,0 +1,29 @@
+<div class="actions">
+  <?php if ($page==='admission'): ?>
+    <a class="button secondary" href="?p=patients<?=$pid?'&id='.$pid:''?>">Cancel</a>
+    <button form="admission"><?=icon('check')?> <?=$pid?'Save changes':'Save patient'?></button>
+  <?php elseif ($page==='reports'): ?>
+    <a class="button secondary" href="?p=reports&amp;<?=h($period->query())?>&amp;csv=1"><?=icon('download')?> Export CSV</a>
+    <button class="print"><?=icon('print')?> Print report</button>
+  <?php elseif ($page==='expenses' || $page==='billing'): ?>
+    <?php if ($access->can('reports')): ?><a class="button secondary" href="?p=reports<?=isset($period)?'&amp;'.h($period->query()):''?>"><?=icon('reports')?> View report</a><?php endif ?>
+    <?php if ($access->can('expenses')): ?><button data-open="expense"><?=icon('plus')?> Add expense</button><?php endif ?>
+  <?php elseif ($page==='staff'): ?>
+    <a class="button secondary" href="?p=roles"><?=icon('roles')?> Role permissions</a>
+    <button data-open="staff-save0"><?=icon('plus')?> Add employee</button>
+  <?php elseif ($page==='roles'): ?>
+    <button class="secondary" form="matrix" type="reset">Discard changes</button>
+    <button form="matrix"><?=icon('save')?> Save permissions</button>
+  <?php elseif ($page==='attendance'): ?>
+    <a class="button secondary" href="?p=attendance&amp;day=<?=$day?>&amp;csv=1"><?=icon('download')?> Export <?=date('M Y',strtotime($day))?></a>
+  <?php elseif ($page==='backups'): ?>
+    <button class="secondary" data-open="recover"><?=icon('history')?> Restore backup</button>
+    <button data-open="backup"><?=icon('plus')?> Create backup</button>
+  <?php elseif ($page!=='clinic'): ?>
+    <?php if ($access->can('intake')): ?>
+      <a class="button secondary" href="?p=admission<?=$pid?'&id='.$pid:''?>"><?=icon($pid?'edit':'admission')?> <?=$pid?'Edit patient':'Add patient'?></a>
+    <?php endif ?>
+    <?php if ($access->can('schedule')): ?><button data-open="book"><?=icon('plus')?> Book appointment</button>
+    <?php elseif ($access->can('reports')): ?><a class="button" href="?p=reports"><?=icon('reports')?> Financial reports</a><?php endif ?>
+  <?php endif ?>
+</div>

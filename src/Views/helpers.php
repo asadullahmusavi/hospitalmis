@@ -37,6 +37,16 @@ function brand(): string
 function icon(string $name): string
 {
     static $paths = [
+        'staff'=>'M4 3h16v18H4zM9 10a3 3 0 106 0 3 3 0 10-6 0M7 18q5-7 10 0M10 3V1m4 2V1',
+        'roles'=>'M12 2l9 4v6c0 4-4 8-9 10-5-2-9-6-9-10V6zM8 12l3 3 5-6',
+        'attendance'=>'M21 12a9 9 0 11-9-9M12 7v5l3 2m0-10 2 2 4-4',
+        'backups'=>'M3 6a9 3 0 1018 0 9 3 0 10-18 0M3 6v12a9 3 0 0018 0V6M3 12a9 3 0 0018 0',
+        'admin'=>'M12 2l9 4v6c0 4-4 8-9 10-5-2-9-6-9-10V6zM12 8v5m0 3h.01',
+        'dentist'=>'M3 4v5a5 5 0 0010 0V4m-10 0h2m8 0h-2M8 14v2a5 5 0 0010 0v-4m3-3a3 3 0 11-6 0 3 3 0 016 0',
+        'receptionist'=>'M2 19h20M4 16h16a8 8 0 0 0-16 0M12 8V5m-2 0h4',
+        'accountant'=>'M5 2h14v20H5zM8 6h8M8 10h1m3 0h1m3 0h.1M8 14h1m3 0h1m3 0h.1M8 18h1m3 0h4',
+        'key'=>'M14 14a6 6 0 116-10 6 6 0 01-6 10l-3 3h-3v3H3v-4l7-7M17 7h.1',
+        'down'=>'M6 9l6 6 6-6',
         'tooth'=>'M12 4C6 0 1 4 4 12c1 3 1 9 4 9 2 0 1-8 4-8s2 8 4 8c3 0 3-6 4-9C23 4 18 0 12 4Zm0 0 2 1',
         'home'=>'M3 4h7v7H3z M14 4h7v4h-7z M3 15h7v6H3z M14 12h7v9h-7z',
         'schedule'=>'M3 7q0-2 2-2h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2z M7 3v4m10-4v4M3 10h18M7 14h2m3 0h1m3 0h1M7 17h2m3 0h1',

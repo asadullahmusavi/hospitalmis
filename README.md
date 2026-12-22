@@ -14,13 +14,46 @@ For a fresh checkout, clone this repository and double-click DentaMIS.cmd. Run t
 
 The launcher starts XAMPP MySQL if needed, reads its port from mysql/bin/my.ini and prompts for the MySQL root password if required for first setup. It creates a separate dentamis_xampp database and dentamis_app account. Keep %LOCALAPPDATA%\DentaMIS\xampp.json private. It stores the database and initial admin credentials. This setup does not migrate records from other databases.
 
-XAMPP PHP serves the public directory on the first free local port from 8080 through 8089. Apache is optional. The browser opens automatically. Use **admin** and the generated password printed in PowerShell. Keep that window open. Ctrl+C stops the website and leaves the shared database running. Use the XAMPP Control Panel to stop MySQL when no other apps need it.
+XAMPP PHP serves the public directory on the first free local port from 8080 through 8089. Apache is optional. The browser opens automatically. On first use, sign in as **admin** with the generated password printed in PowerShell. Change that password from the account menu. The launcher stops printing it after it changes. Keep that window open. Ctrl+C stops the website and leaves the shared database running. Use the XAMPP Control Panel to stop MySQL when no other apps need it.
 
 By default the database starts with 12 fictional Afghan patients, 3 dentists, 6 example services, 44 appointments, 33 completed visits and 33 sample payments. Do not contact the sample numbers. For an empty clinic, run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start.ps1 -EmptyClinic` in the project folder on the very first run. This retains the service catalog.
 
 ## Desktop workspace
 
 Toggle the sidebar for more space or use the full-screen button in the top bar. The browser remembers the desktop sidebar setting. Press **Ctrl+K**, type part of a patient name, phone or #ID, and use the arrow keys and Enter to open a record. The patient overview shows the admission chart, treatment plan and three latest appointments. **Visit history** has the complete list.
+
+## Staff and permissions
+
+Existing installations keep the administrator account and credentials. The first upgrade creates an employee profile for the original admin. No shared staff passwords or extra demo logins are created.
+
+1. Open **Team → Staff accounts → Add employee**. Enter a name, username, role and initial password. Each employee has one role. For a dentist, first create the clinical profile in **Clinic setup**, then link it to the login. An existing dentist profile does not automatically grant sign-in access.
+2. Give the initial password to the employee privately. Each staff member can change it under **My account → Change password**. An administrator can edit other employees, reset passwords or disable accounts. Changes invalidate the employee's existing sessions. Administrators cannot change their own role or disable themselves.
+3. Open **Roles & permissions**. Each ring shows the number of enabled permissions out of ten configurable areas. Click a role card to filter its employees. Switches affect everyone with the role. Linked switches turn on prerequisites or turn off dependent access. Review the changes and choose **Save permissions**. The next request reads the new policy.
+
+| Role | Default access |
+| --- | --- |
+| Administrator | All areas. Staff accounts, role editing, clinic setup and database backups remain administrator-only. |
+| Dentist | Patient directory, admission, appointments, charts, plans, treatment, prescriptions and X-rays. Dentists can complete their assigned visits and issue and void their own prescriptions. |
+| Receptionist | Patient demographics, registration, appointments and check-in. Demographic edits preserve clinical notes, allergies and chart selections. |
+| Accountant | Invoices, collections, expenses, reports and financial export. Billing includes the patient identity and service without treatment notes. |
+
+All roles have an overview, a password change form and personal attendance. Anyone granted clinical access can see clinic-wide charts. Restrict clinical and financial access to authorized staff. The role matrix controls areas of work, with one setting per area. The activity panel shows the latest account, permission, attendance correction and recovery events.
+
+## Employee attendance
+
+- Use **Clock in** or **Clock out** in the sidebar or Attendance screen. One shift per employee is supported per Kabul calendar day. A missing entry stays unmarked.
+- **Attendance** shows a selected day, a monthly log, total completed hours and CSV export. Regular employees see only their records.
+- Administrators and staff granted team attendance access can mark a day present, absent or on leave. They can correct clock times with a required reason. A forgotten clock-out can be corrected by selecting the original date. Open shifts are excluded from totals. Overnight shifts and payroll calculations are outside this version.
+
+## Backup and restore
+
+**Before updating an older installation**, stop the launcher and back up the existing `dentamis_xampp` database with a tool that includes binary data. Keep the existing `%LOCALAPPDATA%\DentaMIS\xampp.json` private. The normal startup creates the new tables without deleting existing data.
+
+1. In **Administration → Backup & restore**, select **Create backup**. Enter a separate passphrase of at least 12 characters twice. Use a password manager to keep it. The application cannot recover that passphrase.
+2. Download the encrypted `.denta` file to a separate drive. It includes all app tables, password hashes, images, permissions and attendance. Keep the app version and XAMPP configuration separately. The launcher stores backups in `%LOCALAPPDATA%\DentaMIS\backups`. A server started manually can use DENTA_BACKUPS outside the web root. The default is the ignored storage/backups folder.
+3. To recover, stop other work and sign in as an administrator. Use only a trusted file from a compatible Denta MIS schema. Select a local backup or upload a file up to 128 MB. For larger archives copy the file to the local backup directory, then refresh. Enter the backup passphrase, your current account password and the word `RESTORE`. Restoring replaces all application data, including staff accounts and passwords.
+4. The app authenticates the file before replacing data, creates a safety snapshot using the same passphrase and imports into InnoDB within a transaction. It keeps foreign keys enabled. All old sessions expire after success. Sign in using an administrator account from the restored file. Check the patients, X-rays, totals and staff list. A safety snapshot can also be restored from this screen.
+5. Test recovery regularly on a separate installation. Local snapshots share the computer's failure risk. Backup and restore require the PHP sodium extension. The launcher tries to load the bundled DLL if needed. Ensure sufficient free space for the archive, safety snapshot and database recovery log.
 
 ## Prescriptions and X-rays
 
@@ -94,6 +127,12 @@ erDiagram
   patient_xrays ||--o{ xray_teeth : covers
   patient_xrays ||--|{ xray_chunks : stores
   users ||--o{ expenses : records
+  users ||--o| employees : identifies
+  roles ||--o{ employees : assigns
+  roles ||--o{ role_permissions : permits
+  dentists |o--o| employees : links
+  employees ||--o{ attendance : works
+  users ||--o{ attendance : records
 ```
 
 Each completed visit has one treatment, which also serves as its invoice. Its fee is stored independently of the catalog. The remaining balance is computed from payments. Completion and payment recording use database transactions. Cancelled visits remain in the history.
@@ -101,6 +140,9 @@ Each completed visit has one treatment, which also serves as its invoice. Its fe
 ## Architecture and upgrades
 
 - The front controller in `public/index.php` loads the request handler in `src/Application.php`. PHP views are grouped by screen in `src/Views`.
+- `Access` maps pages and actions to permissions. `Staff` owns account and grant changes. `WorkforceActions` dispatches staff, attendance and backup writes. `Attendance` handles shift validation and monthly reporting.
+- `Backups` obtains the table order from the installed schema, excludes generated columns, and imports bound row values. `BackupStream` uses PHP sodium's Argon2id password derivation and authenticated secret stream. Backups contain data only. Older SQL dumps are not accepted by this screen.
+- Edit design tokens in `public/style.css`, the application shell in `public/css/desktop.css` and staff components in `public/css/workforce.css`. Shared views live in `src/Views/partials`. For a new page, add its permission to `Access`, navigation entry to the layout, and register the view with `Application`.
 - `PatientRecords`, `Appointments` and `Billing` own their database transactions. `ToothSelection` validates FDI codes for admissions and treatments.
 - `public/js/anatomy.js` builds the meshes. `renderer.js` handles projection, shading and surface picking. `chart.js` manages form and interaction state.
 - `RecordActions` dispatches writes to `Prescriptions`, `PatientImages`, `Expenses` and the care plan service. Prescription lines, image files and tooth associations use transactions. `ReportPeriod` defines the date boundaries for the ledger and `FinancialReport`.
@@ -114,6 +156,8 @@ On a separate test machine with PHP 8.4 and pdo_mysql, provision a disposable My
 
 For image checks, start `php -S 127.0.0.1:8080 -t public` on that disposable instance. In another shell with the same ADMIN_PASSWORD and DENTA_TEST=yes, run `node tests/images.mjs`. This uploads a synthetic PNG to demo patient #1.
 
+For recovery checks run the integration and image tests first. Set DENTA_BACKUPS to an isolated temporary directory. Create a second empty database named denta_test_restore_1 and run setup against it with DEMO_DATA=0. With DB_NAME pointing back to the original **test** database and DENTA_TEST_RESTORE set to denta_test_restore_1, run `php tests/recovery.php`. Both must be disposable. The test user needs trigger privileges in the target to test rollback. This test replaces all target data.
+
 ## Scope
 
-This is a localhost prototype with one administrator, fixed half-hour visits, one service per visit and a PHP development server. Use fictional records for evaluation. Before storing identifiable patient data, arrange individual staff accounts and permissions, access auditing, protected backups and restore tests, secure deployment and a privacy review. Keep credentials, exports and patient information out of Git.
+Denta MIS runs on localhost using the PHP development server. It supports one clinic, fixed half-hour appointments and one service per visit. Use fictional data for evaluation. Before using identifiable patient data, review deployment security, database permissions, audit coverage, backup retention, privacy requirements and recovery procedures. Keep credentials, exports, backups and patient information out of Git.

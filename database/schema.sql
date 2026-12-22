@@ -219,3 +219,52 @@ CREATE TABLE IF NOT EXISTS expenses (
  FOREIGN KEY(recorded_by) REFERENCES users(id),
  FOREIGN KEY(voided_by) REFERENCES users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS roles (
+ code VARCHAR(20) PRIMARY KEY
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS role_permissions (
+ role_code VARCHAR(20) NOT NULL,
+ permission VARCHAR(40) NOT NULL,
+ PRIMARY KEY(role_code,permission),
+ FOREIGN KEY(role_code) REFERENCES roles(code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS employees (
+ user_id INT PRIMARY KEY,
+ full_name VARCHAR(100) NOT NULL,
+ role_code VARCHAR(20) NOT NULL,
+ dentist_id INT NULL UNIQUE,
+ active TINYINT NOT NULL DEFAULT 1 CHECK(active IN (0,1)),
+ session_key CHAR(48) NOT NULL,
+ last_login DATETIME NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(user_id) REFERENCES users(id),
+ FOREIGN KEY(role_code) REFERENCES roles(code),
+ FOREIGN KEY(dentist_id) REFERENCES dentists(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS attendance (
+ employee_id INT NOT NULL,
+ work_day DATE NOT NULL,
+ status ENUM('Present','Absent','Leave') NOT NULL,
+ clock_in TIME NULL,
+ clock_out TIME NULL,
+ note VARCHAR(250) NOT NULL DEFAULT '',
+ recorded_by INT NOT NULL,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ PRIMARY KEY(employee_id,work_day),
+ INDEX(work_day),
+ FOREIGN KEY(employee_id) REFERENCES employees(user_id),
+ FOREIGN KEY(recorded_by) REFERENCES users(id),
+ CHECK ((status='Present' AND clock_in IS NOT NULL AND (clock_out IS NULL OR clock_out>=clock_in))
+     OR (status<>'Present' AND clock_in IS NULL AND clock_out IS NULL))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS activity_log (
+ id BIGINT AUTO_INCREMENT PRIMARY KEY,
+ actor VARCHAR(50) NOT NULL,
+ summary VARCHAR(300) NOT NULL,
+ occurred_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

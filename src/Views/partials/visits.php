@@ -28,11 +28,11 @@ $heading = match ($page) {
           ?>
           <tr data-state="<?=$stage?>" data-dentist="<?=$v['dentist_id']?>">
             <td><?=date($page==='home'?'H:i':'d M Y · H:i',strtotime($v['starts_at']))?></td>
-            <td><a class="identity" href="?p=patients&id=<?=$v['patient_id']?>">
+            <td><a class="identity" <?=$access->can('directory')?'href="?p=patients&amp;id='.$v['patient_id'].'"':''?>>
               <?=avatar($v['patient'],$v['patient_id'])?>
               <div><?=h($v['patient'])?><small><?=h($v['phone'])?></small></div>
             </a></td>
-            <td><?=h($v['service'])?><?php if ($bill): ?><small><?=money($v['fee'])?> · #<?=$bill?></small><?php endif ?></td>
+            <td><?=h($v['service'])?><?php if ($bill && ($access->can('care') || $access->can('billing'))): ?><small><?=money($v['fee'])?> · #<?=$bill?></small><?php endif ?></td>
             <td><?=h($v['dentist'])?></td>
             <td>
               <?php if ($bill && $page==='billing'): ?>
@@ -48,10 +48,10 @@ $heading = match ($page) {
                   <?php require __DIR__.'/queue.php' ?>
                   <button class="link" data-open="visit<?=$id?>">Manage <?=icon('arrow')?></button>
                 </div>
-                <?php if (!$v['arrived_at']) require __DIR__.'/move.php' ?>
+                <?php if ($access->can('schedule') && !$v['arrived_at']) require __DIR__.'/move.php' ?>
                 <?php require __DIR__.'/treatment.php' ?>
-              <?php elseif ($bill): ?>
-                <button class="link" data-open="bill<?=$bill?>"><?=$due?'View & pay':'View'?> <?=icon('arrow')?></button>
+              <?php elseif ($bill && ($access->can('billing') || $access->can('care'))): ?>
+                <button class="link" data-open="bill<?=$bill?>"><?=$due && $access->can('billing')?'View & pay':'View'?> <?=icon('arrow')?></button>
                 <?php require __DIR__.'/invoice.php' ?>
               <?php else: ?>—<?php endif ?>
             </td>

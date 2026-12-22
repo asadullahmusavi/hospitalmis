@@ -1,3 +1,4 @@
+import { setupWorkforce } from './js/workforce.js'
 import { setupDesktop } from './js/desktop.js'
 import { watchSlots } from './js/slots.js'
 import { filterRecords, openDialog, setupPlanning } from './js/workflow.js'
@@ -51,6 +52,7 @@ document.querySelectorAll('[data-copy-teeth]').forEach((button) => {
 })
 setupPlanning()
 setupClinical()
+setupWorkforce()
 document.querySelectorAll('[data-filter]').forEach(filterRecords)
 
 setupDesktop()

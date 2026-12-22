@@ -10,5 +10,6 @@
   <link rel="stylesheet" href="/css/desktop.css">
   <link rel="stylesheet" href="/css/clinical.css">
   <link rel="stylesheet" href="/css/finance.css">
+  <link rel="stylesheet" href="/css/workforce.css">
   <script type="module" src="/app.js"></script>
 </head>

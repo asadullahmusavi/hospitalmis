@@ -37,6 +37,14 @@ function provision(): void
 try {
     provision();
     require __DIR__.'/setup.php';
+    // Show the generated credential only while it is still the current administrator password.
+    $hash=$c->query("SELECT u.password_hash FROM users u JOIN employees e ON e.user_id=u.id
+        WHERE u.username='admin' AND e.active=1 AND e.role_code='admin'")->fetchColumn();
+    if ($hash && password_verify(getenv('ADMIN_PASSWORD'),$hash)) {
+        echo 'Login: admin   Password: '.getenv('ADMIN_PASSWORD').PHP_EOL;
+    } else {
+        echo 'Sign in with your staff username and current password.'.PHP_EOL;
+    }
 } catch (Throwable $e) {
     fwrite(STDERR, $e->getMessage().PHP_EOL);
     exit(1);

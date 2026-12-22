@@ -3,3 +3,6 @@
 *.sql.gz
 .idea/
 .vscode/
+
+/storage/
+*.denta

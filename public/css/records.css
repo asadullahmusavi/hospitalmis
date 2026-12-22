@@ -30,7 +30,6 @@
   color: #b23c7d;
 }
 .metrics,
-.insights,
 .columns,
 .profile {
   display: grid;
@@ -61,20 +60,12 @@
   font-size: clamp(19px, 1.6vw, 28px);
   letter-spacing: -0.65px;
 }
-.insights {
-  grid-template-columns: 1.43fr 1fr;
-}
 .columns {
   grid-template-columns: 1fr 1fr;
 }
-.plot {
-  padding: var(--pad);
-}
-.plot a,
 .records a {
   font-size: 13px;
 }
-.plot a svg.icon,
 .records a svg.icon,
 .records .link svg.icon,
 .profile a svg.icon {
@@ -107,51 +98,6 @@
 .bars div:last-child i {
   background: linear-gradient(#1b5ee8, #528dff);
 }
-.distribution {
-  display: flex;
-  align-items: center;
-  gap: 7%;
-  min-height: 161px;
-  margin-top: 10px;
-}
-.donut {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 40%;
-  max-width: 140px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: conic-gradient(
-    #397ef8 var(--booked),
-    #19b391 var(--booked) var(--done),
-    var(--last) var(--done)
-  );
-}
-.donut:after {
-  content: '';
-  position: absolute;
-  background: white;
-  border-radius: 50%;
-  inset: 12%;
-  z-index: -1;
-}
-.donut strong {
-  font-size: 24px;
-  line-height: 1.2;
-}
-.legend {
-  flex: 1;
-  display: grid;
-  gap: 16px;
-  font-size: 13px;
-}
-.legend span {
-  color: #445573;
-}
 .Booked {
   --state: #2565db;
   --bg: #e8f2ff;
@@ -180,8 +126,7 @@
   padding: 5px 10px;
   font-weight: 550;
 }
-.badge:before,
-.legend span:before {
+.badge:before {
   content: '';
   display: inline-block;
   background: var(--dot);
@@ -416,9 +361,6 @@ dialog .danger {
   .metrics strong {
     font-size: 18px;
   }
-  .insights {
-    grid-template-columns: 1.15fr 1fr;
-  }
   th,
   td {
     padding: 10px 12px;
@@ -445,7 +387,6 @@ dialog .danger {
     display: flex;
     flex-wrap: wrap;
   }
-  .insights,
   .columns,
   .profile {
     grid-template-columns: minmax(0, 1fr);

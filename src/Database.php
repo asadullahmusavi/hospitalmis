@@ -29,6 +29,18 @@ final class Database
         return $stmt;
     }
 
+    public function stream(string $sql): Generator
+    {
+        $this->db->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY,false);
+        try {
+            $stmt=$this->query($sql);
+            while ($row=$stmt->fetch(PDO::FETCH_NUM)) yield $row;
+        } finally {
+            if (isset($stmt)) $stmt->closeCursor();
+            $this->db->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY,true);
+        }
+    }
+
     public function insertId(): int
     {
         return (int) $this->db->lastInsertId();

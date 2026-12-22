@@ -75,7 +75,7 @@ final class PatientImages
         $image = $this->db->query(
             'SELECT mime,byte_count FROM patient_xrays WHERE id=? AND patient_id=?', [$id, $patient]
         )->fetch();
-        if (!$image) {
+        if (!$image || !in_array($image['mime'],['image/png','image/jpeg'],true)) {
             http_response_code(404);
             return;
         }
