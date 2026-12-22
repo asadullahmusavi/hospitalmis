@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 final class PatientRecords
 {
+    public const FINDINGS = ['Review', 'Decay', 'Fracture', 'Missing', 'Filling', 'Crown'];
+
     public function __construct(private readonly Database $db) {}
 
     public function directory(): array
@@ -24,6 +26,9 @@ final class PatientRecords
         $patient['teeth'] = $this->db->query(
             'SELECT tooth FROM intake_teeth WHERE patient_id = ? ORDER BY tooth', [$id]
         )->fetchAll(PDO::FETCH_COLUMN);
+        $patient['findings'] = $this->db->query(
+            'SELECT tooth, finding FROM tooth_findings WHERE patient_id=?', [$id]
+        )->fetchAll(PDO::FETCH_KEY_PAIR);
         return $patient;
     }
 
@@ -45,7 +50,11 @@ final class PatientRecords
         $concern = $input->text('concern', 500, true);
         $selection = ToothSelection::fromForm($data['teeth'] ?? []);
 
-        return $this->db->transaction(function () use ($fields, $concern, $selection, $user, $id) {
+        $findings = $data['findings'] ?? [];
+        if (!is_array($findings)) {
+            throw new DomainException('Check the dental chart.');
+        }
+        return $this->db->transaction(function () use ($fields, $concern, $selection, $findings, $user, $id) {
             if ($id) {
                 $this->db->query(
                     'UPDATE patients SET name=?, phone=?, dob=?, city=?, allergies=? WHERE id=?',
@@ -64,7 +73,15 @@ final class PatientRecords
             );
             $this->db->query('DELETE FROM intake_teeth WHERE patient_id=?', [$id]);
             foreach ($selection->codes as $code) {
+                $finding = $findings[$code] ?? 'Review';
+                if (!in_array($finding, self::FINDINGS, true)) {
+                    throw new DomainException('Choose a valid finding for each tooth.');
+                }
                 $this->db->query('INSERT INTO intake_teeth(patient_id,tooth) VALUES(?,?)', [$id, $code]);
+                if ($finding !== 'Review') {
+                    $this->db->query('INSERT INTO tooth_findings(patient_id,tooth,finding) VALUES(?,?,?)',
+                        [$id, $code, $finding]);
+                }
             }
             return $id;
         });

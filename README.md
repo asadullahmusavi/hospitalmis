@@ -22,12 +22,21 @@ By default the database starts with 12 fictional Afghan patients, 3 dentists, 6 
 
 Select **Patient admission** in the sidebar or **Add patient** on Overview. Record patient information and the reason for the visit. The chart is optional for general visits.
 
-- Select teeth directly on the model or by their FDI numbers. Blue indicates a tooth marked for review. R and L refer to the patient’s right and left.
+- Select teeth directly on the model or by their FDI numbers. Choose Review, Decay, Fracture, Missing, Filling or Crown before selecting a tooth. Each tooth holds one current finding. Use Undo to reverse an accidental change before saving. R and L refer to the patient’s right and left.
 - Switch between **Permanent** (32 teeth) and **Primary** (20 teeth). Both sets of selections are retained for mixed dentition. Use the number grid for keyboard entry.
-- Drag to turn the arches, expand for a larger view, or zoom and drag to pan. Restore labels resets the viewing angle. Click a selected tooth again or remove its chip to deselect it.
+- Drag to turn the arches, expand for a larger view, or zoom and drag to pan. Restore labels resets the viewing angle. Click a tooth with another finding to reclassify it. Click with the same finding or remove its chip to deselect it.
 - Save and reopen the patient to review or change the chart. At visit completion, **Use marked teeth** copies the current selection into an editable list. Confirm only the treated teeth. Changes to the admission chart do not rewrite completed treatments.
 
 The 3D model is a general illustration for selection. It does not represent a scan of the patient or provide a diagnosis. Rendering is local and uses no external services.
+
+## Plans, follow-ups and the front desk
+
+1. On a patient profile, select **Add plan item**. Pick a service, select teeth from the chart chips or enter FDI codes, and set the proposed fee and follow-up date. The catalog price is a starting estimate.
+2. **Follow-ups** lists unbooked items. Filter by overdue, due today or upcoming. The sidebar count includes overdue and today. This worklist does not send messages.
+3. Use **Book** on a plan item to keep the appointment linked. The time picker shows half-hour starts from 08:00 to 17:30 Kabul time and excludes collisions for both the dentist and patient. Other half-hour times can be typed. The server checks again on save.
+4. **Manage → Reschedule** retains the link and allows a dentist change before check-in. Cancelling the appointment returns the plan item to Follow-ups. Withdrawing an unbooked item removes it from the active plan.
+5. On the appointment day, use **Check in** and **Seat patient**. The overview and **Appointments** show who is waiting or in the chair. Filter by stage and dentist. Refresh to see changes made in another window.
+6. Confirm treated teeth and the final fee before completing the visit. The linked item then counts as completed. Only the final fee affects the balance. Use separate plan items for services requiring separate visits.
 
 ## Try the workflow
 
@@ -53,6 +62,12 @@ erDiagram
   users ||--o{ patient_intakes : updates
   patient_intakes ||--o{ intake_teeth : flags
   treatments ||--o{ treatment_teeth : records
+  intake_teeth ||--o| tooth_findings : classifies
+  patients ||--o{ care_items : plans
+  services ||--o{ care_items : estimates
+  care_items ||--o{ care_teeth : includes
+  appointments |o--o| care_items : schedules
+  appointments ||--o| visit_flow : tracks
 ```
 
 Each completed visit has one treatment, which also serves as its invoice. Its fee is stored independently of the catalog. The remaining balance is computed from payments. Completion and payment recording use database transactions. Cancelled visits remain in the history.

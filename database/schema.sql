@@ -91,3 +91,45 @@ CREATE TABLE IF NOT EXISTS treatment_teeth (
  CHECK (tooth REGEXP '^([1-4][1-8]|[5-8][1-5])$'),
  FOREIGN KEY(treatment_id) REFERENCES treatments(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- A missing finding row means the original "Review" mark.
+CREATE TABLE IF NOT EXISTS tooth_findings (
+ patient_id INT NOT NULL,
+ tooth CHAR(2) NOT NULL,
+ finding ENUM('Decay','Fracture','Missing','Filling','Crown') NOT NULL,
+ PRIMARY KEY(patient_id, tooth),
+ FOREIGN KEY(patient_id, tooth) REFERENCES intake_teeth(patient_id, tooth) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS care_items (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ patient_id INT NOT NULL,
+ service_id INT NOT NULL,
+ estimate INT NOT NULL CHECK (estimate >= 0),
+ due_on DATE NOT NULL,
+ notes VARCHAR(500) NOT NULL DEFAULT '',
+ created_by INT NOT NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ withdrawn_at DATETIME NULL,
+ appointment_id INT UNIQUE,
+ INDEX(due_on),
+ FOREIGN KEY(patient_id) REFERENCES patients(id),
+ FOREIGN KEY(service_id) REFERENCES services(id),
+ FOREIGN KEY(created_by) REFERENCES users(id),
+ FOREIGN KEY(appointment_id) REFERENCES appointments(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS care_teeth (
+ item_id INT NOT NULL,
+ tooth CHAR(2) NOT NULL,
+ PRIMARY KEY(item_id, tooth),
+ CHECK (tooth REGEXP '^([1-4][1-8]|[5-8][1-5])$'),
+ FOREIGN KEY(item_id) REFERENCES care_items(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS visit_flow (
+ appointment_id INT PRIMARY KEY,
+ arrived_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ seated_at DATETIME NULL,
+ FOREIGN KEY(appointment_id) REFERENCES appointments(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

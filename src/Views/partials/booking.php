@@ -5,6 +5,8 @@
   <?php else: ?>
     <form class="stack" method="post">
       <?php action('book') ?>
+      <input type="hidden" name="item" value="">
+      <small class="plan-booking" hidden>Linked to the treatment plan</small>
       <label>Patient
         <select name="patient" required>
           <option value="">Choose patient</option>
@@ -18,7 +20,7 @@
           <select required name="<?=$key?>">
             <option value="">Choose <?=$key?></option>
             <?php foreach ($items as $item): ?>
-              <option value="<?=$item['id']?>"><?=h($item['name'])?> <?=isset($item['price'])?money($item['price']):''?></option>
+              <option data-name="<?=h($item['name'])?>" value="<?=$item['id']?>"><?=h($item['name'])?> <?=isset($item['price'])?money($item['price']):''?></option>
             <?php endforeach ?>
           </select>
         </label>
@@ -27,6 +29,7 @@
         <label>Date<input type="date" name="day" value="<?=$day?>" required></label>
         <label>Start time<input type="time" step="1800" name="time" value="09:00" required></label>
       </div>
+      <div data-slots></div>
       <small>30-minute appointment · Kabul time</small>
       <button>Book appointment</button>
     </form>

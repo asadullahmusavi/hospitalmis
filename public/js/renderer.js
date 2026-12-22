@@ -1,6 +1,13 @@
 // Orthographic software renderer. Keeping a depth and tooth-ID buffer allows
 // true surface picking even on reception PCs with browser GPU support off.
 const { min, max, sin, cos, round, abs } = Math
+const findingsPalette = {
+  Decay: [237, 65, 83],
+  Fracture: [240, 148, 28],
+  Missing: [99, 117, 143],
+  Filling: [34, 181, 153],
+  Crown: [147, 101, 236],
+}
 const colors = {
   gum: [252, 137, 143],
   enamel: [255, 251, 239],
@@ -152,13 +159,13 @@ export class DentalRenderer {
     }
   }
 
-  paint(selection, hover) {
+  paint(selection, hover, findings = {}) {
     if (!this.image) return
     const palette = Array.from({ length: 86 }, (_, id) =>
       !id
         ? colors.gum
         : selection.has(id)
-          ? colors.selected
+          ? findingsPalette[findings[id]] || colors.selected
           : hover === id
             ? colors.hover
             : colors.enamel,

@@ -5,7 +5,7 @@ final class Application
 {
     private const PAGES = [
         'home' => 'Overview', 'patients' => 'Patients', 'admission' => 'Patient admission',
-        'schedule' => 'Appointments', 'billing' => 'Billing', 'clinic' => 'Clinic setup'
+        'schedule' => 'Appointments', 'followups' => 'Follow-ups', 'billing' => 'Billing', 'clinic' => 'Clinic setup'
     ];
 
     public function __construct(private readonly Clinic $clinic) {}
@@ -41,9 +41,18 @@ final class Application
             $patient = $this->clinic->patients->save($_POST, $_SESSION['user'], $id);
             $this->redirect('/?p=patients&id=' . $patient, $id ? 'Patient updated.' : 'Patient admitted.');
         }
+        if ($page === 'patients' && $id && in_array($task, ['plan','withdraw'], true)) {
+            $input = new Input($_POST);
+            if ($task === 'plan') {
+                $this->clinic->plans->add($id, $input, $_SESSION['user']);
+            } else {
+                $this->clinic->plans->withdraw($id, $input->id());
+            }
+            $this->redirect('/?p=patients&id='.$id, $task === 'plan' ? 'Plan item added.' : 'Plan item withdrawn.');
+        }
         $this->clinic->save($task, $_POST, $_SESSION['user']);
-        if ($task === 'book') {
-            $this->redirect('/?p=schedule&day=' . urlencode($_POST['day']), 'Appointment booked.');
+        if ($task === 'book' || $task === 'reschedule') {
+            $this->redirect('/?p=schedule&day=' . urlencode($_POST['day']), $task === 'book' ? 'Appointment booked.' : 'Appointment rescheduled.');
         }
         $this->redirect('/?' . $_SERVER['QUERY_STRING'], 'Changes saved.');
     }
@@ -73,6 +82,16 @@ final class Application
             require __DIR__ . '/Views/login.php';
             return;
         }
+        if (isset($_GET['busyTimes'])) {
+            header('Content-Type: application/json');
+            try {
+                echo json_encode($this->clinic->appointments->busyTimes(new Input($_GET)), JSON_THROW_ON_ERROR);
+            } catch (DomainException $e) {
+                http_response_code(422);
+                echo json_encode(['error' => $e->getMessage()]);
+            }
+            return;
+        }
         $clinic = $this->clinic;
         $patients = $clinic->patients->directory();
         if ($pid && !isset($patients[$pid])) {
@@ -94,6 +113,10 @@ final class Application
         }
         if ($page === 'home') {
             $week = $clinic->week();
+        }
+        $dueCount = $clinic->plans->dueCount();
+        if ($page === 'followups' || ($page === 'patients' && $pid)) {
+            $items = $clinic->plans->items($pid);
         }
         $payments = ($page === 'billing' || $pid) ? $clinic->billing->history($pid) : [];
         $flash = $_SESSION['flash'] ?? '';

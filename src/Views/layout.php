@@ -8,6 +8,7 @@
       <?php if ($key === 'clinic'): ?><small>Management</small><?php endif ?>
       <a href="?p=<?=$key?>" title="<?=$label?>" <?=$key === $page ? 'aria-current="page"' : ''?>>
         <?=icon($key)?><span><?=$label?></span>
+        <?php if ($key==='followups' && $dueCount): ?><span class="due-count"><?=$dueCount?></span><?php endif ?>
       </a>
     <?php endforeach ?>
   </nav>
@@ -51,13 +52,14 @@
     </header>
     <?php if ($error):
       $retry = match ($task) {
-          'book','dentist','service' => $task,
+          'book','dentist','service','plan' => $task,
+          'reschedule' => 'move'.(int)($_POST['id']??0),
           'complete' => 'visit'.(int)($_POST['id']??0),
           'pay' => 'bill'.(int)($_POST['id']??0),
           default => ''
       };
       $submitted = array_intersect_key($_POST, array_flip([
-          'day','time','patient','dentist','service','notes','tooth','fee','name','price','specialty','amount','method'
+          'day','time','patient','dentist','service','notes','tooth','fee','name','price','specialty','amount','method','due','estimate','item'
       ]));
     ?>
       <div class="error" role="alert" data-retry="<?=h($retry)?>" data-values="<?=h(json_encode($submitted))?>"><?=h($error)?></div>

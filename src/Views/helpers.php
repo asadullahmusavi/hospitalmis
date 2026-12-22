@@ -42,6 +42,7 @@ function icon(string $name): string
         'schedule'=>'M3 7q0-2 2-2h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2z M7 3v4m10-4v4M3 10h18M7 14h2m3 0h1m3 0h1M7 17h2m3 0h1',
         'patients'=>'M2 20v-2a5 5 0 015-5h4a5 5 0 015 5v2M13 7a4 4 0 11-8 0 4 4 0 018 0M17 4q5 3 0 6m1 3q4 1 4 6',
         'admission'=>'M2 20v-2a5 5 0 015-5h4a5 5 0 015 5v2M13 7a4 4 0 11-8 0 4 4 0 018 0M19 8v6m-3-3h6',
+        'followups'=>'M5 17h14l-1-3V9a6 6 0 0 0-12 0v5l-1 3M10 20q2 3 4 0M12 2v1',
         'billing'=>'M5 2h14v20l-3-2-4 2-4-2-3 2zM9 7h6M9 11h6M9 15h3',
         'clinic'=>'M4 21V4h16v17M2 21h20M12 7v6m-3-3h6m-5 11v-5h4v5',
         'user'=>'M4 21v-1a7 6 0 017-6h2a7 6 0 017 6v1M16 7a4 4 0 11-8 0 4 4 0 018 0',

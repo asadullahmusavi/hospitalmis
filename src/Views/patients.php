@@ -15,7 +15,7 @@
       $permanent = array_filter($person['teeth'], static fn($code) => $code < 50);
       $primary = array_diff($person['teeth'], $permanent);
     ?>
-    <div class="previews">
+    <div class="previews" data-findings="<?=h(json_encode($person['findings']))?>">
       <?php if ($permanent || !$primary): ?>
         <canvas aria-label="Permanent teeth" data-preview="<?=h(implode(',', $permanent))?>"></canvas>
       <?php endif ?>
@@ -25,15 +25,16 @@
     </div>
     <div>
       <h2>Admission chart</h2>
-      <small>Marked for review</small>
+      <small>Recorded findings</small>
       <div class="chips">
-        <?php foreach ($person['teeth'] as $tooth): ?><span><?=h($tooth)?></span><?php endforeach ?>
+        <?php foreach ($person['teeth'] as $tooth): ?><span data-finding="<?=h($person['findings'][$tooth]??'Review')?>"><?=h($tooth)?> · <?=h($person['findings'][$tooth]??'Review')?></span><?php endforeach ?>
         <?php if (!$person['teeth']): ?><small>None selected</small><?php endif ?>
       </div>
       Edit chart <?=icon('arrow')?>
     </div>
   </a>
 </section>
+<?php require __DIR__.'/partials/plan.php' ?>
 <?php else: ?>
 <section class="panel records">
   <div class="panel-head">

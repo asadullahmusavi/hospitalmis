@@ -6,5 +6,6 @@
   <title><?=h($title ?? 'Sign in')?> · Denta MIS</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/css/chart.css">
+  <link rel="stylesheet" href="/css/workflow.css">
   <script type="module" src="/app.js"></script>
 </head>

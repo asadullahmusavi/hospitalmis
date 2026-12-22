@@ -5,12 +5,16 @@ final class Clinic
 {
     public readonly PatientRecords $patients;
     public readonly Appointments $appointments;
+    public readonly CarePlan $plans;
+    public readonly VisitQueue $queue;
     public readonly Billing $billing;
 
     public function __construct(private readonly Database $db)
     {
         $this->patients = new PatientRecords($db);
         $this->appointments = new Appointments($db);
+        $this->plans = new CarePlan($db);
+        $this->queue = new VisitQueue($db);
         $this->billing = new Billing($db);
     }
 
@@ -28,6 +32,8 @@ final class Clinic
         $input = new Input($data);
         match ($action) {
             'book' => $this->appointments->book($input),
+            'arrive', 'seat' => $this->queue->advance($input->id(), $action === 'seat'),
+            'reschedule' => $this->appointments->reschedule($input),
             'cancel' => $this->appointments->cancel($input->id()),
             'complete' => $this->appointments->complete($input, $user),
             'pay' => $this->billing->pay($input, $user),

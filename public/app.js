@@ -1,3 +1,5 @@
+import { watchSlots } from './js/slots.js'
+import { filterRecords, openDialog, setupPlanning } from './js/workflow.js'
 const chart = document.querySelector('[data-chart]')
 const previews = document.querySelectorAll('.showcase canvas, [data-preview]')
 if (chart || previews.length) {
@@ -32,7 +34,7 @@ if (retryDialog) {
 }
 
 document.querySelectorAll('[data-open]').forEach((button) => {
-  button.onclick = () => document.getElementById(button.dataset.open).showModal()
+  button.onclick = () => openDialog(button)
 })
 document.querySelectorAll('[data-confirm]').forEach((form) => {
   form.onsubmit = () => window.confirm(form.dataset.confirm)
@@ -45,18 +47,8 @@ document.querySelectorAll('[data-copy-teeth]').forEach((button) => {
     button.form.elements.tooth.value = button.dataset.copyTeeth
   }
 })
-document.querySelectorAll('[data-filter]').forEach((input) => {
-  const section = input.closest('section')
-  const rows = section.querySelectorAll('tbody tr')
-  input.oninput = () => {
-    let count = 0
-    for (const row of rows) {
-      row.hidden = !row.textContent.toLowerCase().includes(input.value.toLowerCase().trim())
-      if (!row.hidden) count++
-    }
-    section.querySelector('.no-results').hidden = count > 0
-  }
-})
+setupPlanning()
+document.querySelectorAll('[data-filter]').forEach(filterRecords)
 
 const lookup = document.querySelector('#lookup')
 if (lookup) {
@@ -95,3 +87,4 @@ if (lookup) {
     document.querySelector('time').textContent = timer.format(new Date())
   }, 10000)
 }
+document.querySelectorAll('[data-slots]').forEach(watchSlots)

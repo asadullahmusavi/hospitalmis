@@ -1,10 +1,21 @@
-<section class="panel dental" data-chart>
+<?php
+$findings = is_array($values['findings'] ?? null)
+    ? array_intersect(array_filter($values['findings'], 'is_string'), PatientRecords::FINDINGS)
+    : [];
+?>
+<section class="panel dental" data-chart data-findings="<?=h(json_encode($findings))?>">
   <div class="panel-head">
     <h2><?=icon('tooth')?> Dental chart</h2>
     <div class="segmented" role="group" aria-label="Dentition">
       <button type="button" data-set="permanent" aria-pressed="true">Permanent</button>
       <button type="button" data-set="primary" aria-pressed="false">Primary</button>
     </div>
+  </div>
+  <div class="palette" role="group" aria-label="Finding to mark">
+    <?php foreach (PatientRecords::FINDINGS as $finding): ?>
+      <button type="button" data-finding="<?=$finding?>" aria-pressed="<?=$finding==='Review'?'true':'false'?>"><i></i><?=$finding?></button>
+    <?php endforeach ?>
+    <button type="button" class="bare undo" aria-label="Undo last change" title="Undo last change" disabled><?=icon('reset')?></button>
   </div>
   <div class="chart-area">
     <div class="chart-toolbar">
@@ -38,8 +49,9 @@
     </div>
     <div class="chips">
       <?php foreach ($selected as $code): ?><input type="hidden" name="teeth[]" value="<?=h($code)?>"><?php endforeach ?>
+      <?php foreach ($findings as $code=>$type): ?><input type="hidden" name="findings[<?=h($code)?>]" value="<?=h($type)?>"><?php endforeach ?>
     </div>
-    <small class="empty">Select a tooth or its FDI number to mark it for review.</small>
+    <small class="empty">Choose a finding, then select a tooth. Select it again to remove the mark.</small>
     <noscript>Enable JavaScript to interact with the dental chart.</noscript>
   </div>
 </section>

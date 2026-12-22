@@ -7,6 +7,7 @@ $metrics = [
     ['billing','Outstanding',money($stats['billed']-$stats['paid'])]
 ];
 require __DIR__.'/partials/metrics.php';
+$flow = array_count_values(array_map([VisitQueue::class,'stage'],$visits));
 $total = count($visits);
 $booked = ($counts['Booked']??0)*100/max(1,$total);
 $done = $booked + ($counts['Completed']??0)*100/max(1,$total);
@@ -28,9 +29,15 @@ $done = $booked + ($counts['Completed']??0)*100/max(1,$total);
       </div>
       <div class="legend">
         <?php foreach (['Booked','Completed','Cancelled'] as $status): ?>
-          <div class="row"><span class="<?=$status?>"><?=$status?></span><b><?=$counts[$status]??0?></b></div>
+          <div class="row"><span class="<?=$status?>"><?=$status==='Booked'?'Open':$status?></span><b><?=$counts[$status]??0?></b></div>
         <?php endforeach ?>
       </div>
     </div>
   </section>
+</div>
+
+<div class="queue-bar panel">
+  <a href="?p=schedule&stage=Waiting"><i></i>Waiting <b><?=$flow['Waiting']??0?></b></a>
+  <a href="?p=schedule&stage=In%20chair"><i></i>In chair <b><?=$flow['In chair']??0?></b></a>
+  <a href="?p=followups"><?=icon('followups')?> Follow-ups due <b><?=$dueCount?></b><?=icon('arrow')?></a>
 </div>

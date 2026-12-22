@@ -13,16 +13,18 @@ $heading = match ($page) {
   <?php if (!$visits): ?>
     <p class="no-results">No records yet.</p>
   <?php else: ?>
+    <?php if ($page==='schedule') require __DIR__.'/filters.php' ?>
     <div class="scroll">
       <table>
         <thead><tr><th><?=$page==='home'?'Time':'Visit'?></th><th>Patient</th><th>Service</th><th>Dentist</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody>
           <?php foreach ($visits as $v):
+            $stage=VisitQueue::stage($v);
             $id=$v['id'];
             $bill=$v['bill'];
             $due=$v['fee']-$v['paid'];
           ?>
-          <tr>
+          <tr data-state="<?=$stage?>" data-dentist="<?=$v['dentist_id']?>">
             <td><?=date($page==='home'?'H:i':'d M Y · H:i',strtotime($v['starts_at']))?></td>
             <td><a class="identity" href="?p=patients&id=<?=$v['patient_id']?>">
               <?=avatar($v['patient'],$v['patient_id'])?>
@@ -33,11 +35,18 @@ $heading = match ($page) {
             <td>
               <?php if ($bill && $page==='billing'): ?>
                 <span class="badge <?=$due?'pending':'Completed'?>"><?=$due?money($due).' due':'Paid'?></span>
-              <?php else: ?><span class="badge <?=$v['status']?>"><?=$v['status']?></span><?php endif ?>
+              <?php else: ?><span class="badge <?=str_replace(' ','',$stage)?>"><?=$stage?></span>
+                <?php if ($stage==='Waiting' || $stage==='In chair'): ?>
+                  <small>Since <?=date('H:i',strtotime($v['seated_at']??$v['arrived_at']))?></small>
+                <?php endif ?><?php endif ?>
             </td>
             <td>
               <?php if ($v['status']==='Booked'): ?>
-                <button class="link" data-open="visit<?=$id?>">Manage <?=icon('arrow')?></button>
+                <div class="actions">
+                  <?php require __DIR__.'/queue.php' ?>
+                  <button class="link" data-open="visit<?=$id?>">Manage <?=icon('arrow')?></button>
+                </div>
+                <?php if (!$v['arrived_at']) require __DIR__.'/move.php' ?>
                 <?php require __DIR__.'/treatment.php' ?>
               <?php elseif ($bill): ?>
                 <button class="link" data-open="bill<?=$bill?>"><?=$due?'View & pay':'View'?> <?=icon('arrow')?></button>

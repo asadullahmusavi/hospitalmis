@@ -38,10 +38,11 @@ export function showPreview(canvas) {
   const marked = canvas.hasAttribute('data-preview')
     ? (canvas.dataset.preview || '').split(',').filter(Boolean).map(Number)
     : [16, 24, 35]
+  const findings = JSON.parse(canvas.parentElement.dataset.findings || '{}')
   const primary = marked.length > 0 && marked.every((id) => id > 50)
   new ResizeObserver(() => {
     renderer.render(arches(primary), initialView())
-    renderer.paint(new Set(marked))
+    renderer.paint(new Set(marked), 0, findings)
   }).observe(canvas)
 }
 
@@ -62,6 +63,24 @@ export class DentalChart {
       [...root.querySelectorAll('[name="teeth[]"]')].map((input) => Number(input.value)),
     )
     this.primary = this.selected.size > 0 && [...this.selected].every((id) => id > 50)
+    this.findings = JSON.parse(root.dataset.findings || '{}')
+    this.history = []
+    this.tool = 'Review'
+    this.undo = root.querySelector('.undo')
+    this.undo.onclick = () => {
+      const previous = this.history.pop()
+      if (!previous) return
+      this.selected = previous.selected
+      this.findings = previous.findings
+      this.update()
+    }
+    const palette = root.querySelectorAll('.palette [data-finding]')
+    for (const el of palette) {
+      el.onclick = () => {
+        this.tool = el.dataset.finding
+        for (const button of palette) button.setAttribute('aria-pressed', button === el)
+      }
+    }
     this.bindTools()
     this.bindPointer()
     this.rebuild()
@@ -93,6 +112,8 @@ export class DentalChart {
       plus: () => this.zoom(0.25),
       minus: () => this.zoom(-0.25),
       clear: () => {
+        this.remember()
+        this.findings = {}
         this.selected.clear()
         this.update()
       },
@@ -229,41 +250,72 @@ export class DentalChart {
     if (id !== this.hover) {
       this.hover = id
       this.canvas.style.cursor = id ? 'pointer' : 'grab'
-      this.renderer.paint(this.selected, id)
+      this.renderer.paint(this.selected, id, this.findings)
       this.root
         .querySelectorAll('.markers button')
         .forEach((el) => el.classList.toggle('hover', Number(el.dataset.tooth) === id))
     }
     this.tooltip.hidden = !id || x === undefined
     if (this.tooltip.hidden) return
-    this.tooltip.textContent = describe(id)
+    this.tooltip.textContent = this.label(id)
     this.tooltip.style.top = (y < 60 ? y + 20 : y - 48) + 'px'
     this.tooltip.style.left =
       clamp(x - this.tooltip.offsetWidth / 2, 4, this.stage.clientWidth - this.tooltip.offsetWidth - 4) +
       'px'
   }
 
-  toggle(id) {
+  label(id) {
+    return describe(id) + (this.selected.has(id) ? ' · ' + (this.findings[id] || 'Review') : '')
+  }
+
+  remember() {
+    this.history.push({ selected: new Set(this.selected), findings: { ...this.findings } })
+    if (this.history.length > 50) this.history.shift()
+  }
+
+  toggle(id, remove = false) {
     if (!id) return
-    if (this.selected.has(id)) this.selected.delete(id)
-    else this.selected.add(id)
+    this.remember()
+    if (remove || (this.selected.has(id) && (this.findings[id] || 'Review') === this.tool)) {
+      this.selected.delete(id)
+      delete this.findings[id]
+    } else {
+      this.selected.add(id)
+      this.findings[id] = this.tool
+    }
     this.update()
   }
 
   update() {
-    if (this.mode === 'model') this.renderer.paint(this.selected, this.hover)
-    this.root
-      .querySelectorAll('[data-tooth]')
-      .forEach((el) => el.setAttribute('aria-pressed', this.selected.has(Number(el.dataset.tooth))))
+    this.undo.disabled = this.history.length === 0
+    if (this.mode === 'model') this.renderer.paint(this.selected, this.hover, this.findings)
+    this.root.querySelectorAll('[data-tooth]').forEach((el) => {
+      const id = Number(el.dataset.tooth)
+      el.setAttribute('aria-pressed', this.selected.has(id))
+      el.title = this.label(id)
+      el.setAttribute('aria-label', el.title)
+      if (this.selected.has(id)) el.dataset.finding = this.findings[id] || 'Review'
+      else delete el.dataset.finding
+    })
     const chips = this.root.querySelector('.chips')
     chips.replaceChildren()
     for (const id of this.selected) {
-      const chip = button(id + ' ×', 'Remove ' + describe(id), () => this.toggle(id))
-      const input = document.createElement('input')
-      input.type = 'hidden'
-      input.name = 'teeth[]'
-      input.value = id
-      chips.append(chip, input)
+      const type = this.findings[id] || 'Review'
+      const chip = button(id + ' · ' + type + ' ×', 'Remove ' + this.label(id), () =>
+        this.toggle(id, true),
+      )
+      chip.dataset.finding = type
+      chips.append(chip)
+      for (const [name, value] of [
+        ['teeth[]', id],
+        ['findings[' + id + ']', type],
+      ]) {
+        const input = document.createElement('input')
+        input.type = 'hidden'
+        input.name = name
+        input.value = value
+        chips.append(input)
+      }
     }
     this.root.querySelector('.empty').hidden = this.selected.size > 0
     this.root.querySelector('.counter').textContent = this.selected.size
@@ -273,7 +325,7 @@ export class DentalChart {
   render(moving = false) {
     if (this.stage.hidden) return
     const positions = this.renderer.render(arches(this.primary), this.view, moving)
-    this.renderer.paint(this.selected, this.hover)
+    this.renderer.paint(this.selected, this.hover, this.findings)
     const { zoom, pitch, yaw } = this.view
     const shifted = zoom !== 1 || Math.abs(pitch) > 0.04 || Math.abs(yaw) > 0.04
     this.stage.classList.toggle('shifted', shifted)
