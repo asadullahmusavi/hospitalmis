@@ -106,3 +106,54 @@ $pending = array_values(array_filter($c->plans->items($patientId),fn($row)=>$row
 $c->plans->withdraw($patientId,$pending[0]['id']);
 check($c->plans->dueCount() === $due);
 echo "Findings, planning, follow-ups, booking links, rescheduling and queue checks passed.\n";
+
+$rxInput = new Input(['issued'=>$today, 'dentist'=>1, 'notes'=>'Test prescription']);
+$medicine = ['medication'=>'Example A', 'dose'=>'Test', 'directions'=>'Example only', 'duration'=>'Test'];
+$second = ['medication'=>'Example B'] + $medicine;
+$rx = $c->prescriptions;
+reject(fn() => $rx->issue($patientId, $user, $rxInput, []));
+reject(fn() => $rx->issue($patientId, $user, $rxInput, array_fill(0, 13, $medicine)));
+reject(fn() => $rx->issue($patientId, $user, $rxInput, [$medicine, ['dose'=>''] + $second]));
+check($rx->history($patientId) === []);
+$rxId = $rx->issue($patientId, $user, $rxInput, [$medicine, $second]);
+check(array_column($rx->history($patientId)[$rxId]['lines'], 'medication') === ['Example A', 'Example B']);
+$c->patients->save(['name'=>'New name'] + $marked, $user, $patientId);
+check($rx->history($patientId)[$rxId]['patient_name'] === $patient['name']);
+reject(fn() => $rx->issue($patientId, $user, new Input(['issued'=>'2000-01-01','dentist'=>1]), [$medicine]));
+$reason = new Input(['id'=>$rxId, 'reason'=>'Test correction']);
+reject(fn() => $rx->void(1, $user, $reason));
+reject(fn() => $rx->void($patientId, $user, new Input(['id'=>$rxId])));
+$rx->void($patientId, $user, $reason);
+check($rx->history($patientId)[$rxId]['void_reason'] === 'Test correction');
+reject(fn() => $rx->void($patientId, $user, $reason));
+reject(fn() => $c->images->upload($patientId, $user, new Input([]),
+    ['tmp_name'=>__FILE__, 'error'=>UPLOAD_ERR_OK]));
+check($c->images->history($patientId) === []);
+echo "Prescription rollback, line order, patient scoping, voiding and invalid upload checks passed.\n";
+
+reject(fn() => new ReportPeriod('2023-02-29','2023-03-01'));
+reject(fn() => new ReportPeriod('2023-03-02','2023-03-01'));
+$range = new ReportPeriod('2020-01-05', '2020-01-06');
+$expenses = $c->expenses;
+$expense = ['spent'=>'2020-01-06', 'payee'=>'Demo laboratory', 'category'=>'Laboratory', 'method'=>'Transfer', 'amount'=>350];
+foreach ([['amount'=>0], ['amount'=>-5], ['category'=>'Invalid'], ['spent'=>'2999-01-01']] as $bad) {
+    reject(fn() => $expenses->record(new Input($bad + $expense), $user));
+}
+$expenses->record(new Input($expense), $user);
+$duplicate = $expenses->record(new Input($expense), $user);
+$correction = new Input(['id'=>$duplicate,'reason'=>'Duplicate']);
+$expenses->void($correction, $user);
+reject(fn() => $expenses->void($correction, $user));
+check(count($expenses->ledger($range)) === 2);
+check($expenses->ledger(new ReportPeriod('2020-01-05', '2020-01-05')) === []);
+// Two visits at 1,500 AFN on Jan 5. Only the first was paid, in two installments.
+$db->query("UPDATE payments SET paid_at='2020-01-06 23:59:59' WHERE treatment_id=?", [$bill]);
+$report = $c->reports->summarize($range);
+check($report['totals'] === ['received'=>1500, 'spent'=>350, 'billed'=>3000, 'net'=>1150]);
+check($report['groups']['received'] === ['Cash'=>1500]);
+check($report['groups']['spent'] === ['Laboratory'=>350]);
+check($report['daily']['2020-01-05']['received'] === 0 && $report['daily']['2020-01-06']['billed'] === 0);
+$trend = $c->reports->trend(new ReportPeriod('2020-01-01', '2020-12-31'), $report['daily']);
+check(count($trend) <= 12 && array_sum(array_column($trend,'received')) === 1500);
+check(array_sum(array_column($trend,'spent')) === 350);
+echo "Date bounds, expense corrections, partial payments, cash flow and chart checks passed.\n";

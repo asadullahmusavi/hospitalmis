@@ -5,7 +5,8 @@ final class Application
 {
     private const PAGES = [
         'home' => 'Overview', 'patients' => 'Patients', 'admission' => 'Patient admission',
-        'schedule' => 'Appointments', 'followups' => 'Follow-ups', 'billing' => 'Billing', 'clinic' => 'Clinic setup'
+        'schedule' => 'Appointments', 'followups' => 'Follow-ups', 'billing' => 'Billing',
+        'expenses' => 'Expenses', 'reports' => 'Financial reports', 'clinic' => 'Clinic setup'
     ];
 
     public function __construct(private readonly Clinic $clinic) {}
@@ -41,14 +42,11 @@ final class Application
             $patient = $this->clinic->patients->save($_POST, $_SESSION['user'], $id);
             $this->redirect('/?p=patients&id=' . $patient, $id ? 'Patient updated.' : 'Patient admitted.');
         }
-        if ($page === 'patients' && $id && in_array($task, ['plan','withdraw'], true)) {
-            $input = new Input($_POST);
-            if ($task === 'plan') {
-                $this->clinic->plans->add($id, $input, $_SESSION['user']);
-            } else {
-                $this->clinic->plans->withdraw($id, $input->id());
-            }
-            $this->redirect('/?p=patients&id='.$id, $task === 'plan' ? 'Plan item added.' : 'Plan item withdrawn.');
+        $result = (new RecordActions($this->clinic))->handle(
+            $task, $page, $id, $_SESSION['user'], $_POST, $_FILES, $_GET
+        );
+        if ($result !== null) {
+            $this->redirect(...$result);
         }
         $this->clinic->save($task, $_POST, $_SESSION['user']);
         if ($task === 'book' || $task === 'reschedule') {
@@ -69,6 +67,9 @@ final class Application
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $task = $_POST['action'] ?? '';
             try {
+                if (!$_POST && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+                    throw new DomainException('The upload was too large. Choose a JPEG or PNG up to 10 MB.');
+                }
                 $this->submit($task, $page, $pid);
             } catch (DomainException $e) {
                 $error = $e->getMessage();
@@ -79,7 +80,15 @@ final class Application
             }
         }
         if (!isset($_SESSION['user'])) {
+            if (isset($_GET['image']) || isset($_GET['csv'])) {
+                http_response_code(401);
+                return;
+            }
             require __DIR__ . '/Views/login.php';
+            return;
+        }
+        if ($page === 'patients' && $pid && isset($_GET['image'])) {
+            $this->clinic->images->serve($pid, (int)$_GET['image'], isset($_GET['download']));
             return;
         }
         if (isset($_GET['busyTimes'])) {
@@ -93,18 +102,48 @@ final class Application
             return;
         }
         $clinic = $this->clinic;
+        if (in_array($page, ['expenses','reports'], true)) {
+            try {
+                $period = isset($_GET['start'], $_GET['end'])
+                    ? new ReportPeriod((string)$_GET['start'], (string)$_GET['end'])
+                    : ReportPeriod::month();
+            } catch (DomainException $e) {
+                $period = ReportPeriod::month();
+                $error = $e->getMessage().' Showing this month.';
+            }
+            if ($page === 'expenses') {
+                $expenses = $clinic->expenses->ledger($period);
+            } else {
+                $summary = $clinic->reports->summarize($period);
+                if (!$error && isset($_GET['csv'])) {
+                    $clinic->reports->export($period, $summary);
+                    return;
+                }
+                $trend = $clinic->reports->trend($period, $summary['daily']);
+            }
+        }
         $patients = $clinic->patients->directory();
         if ($pid && !isset($patients[$pid])) {
             $this->redirect('/?p=patients', 'Patient not found.');
         }
         $person = $pid ? $clinic->patients->find($pid) : null;
+        $tab = 'overview';
+        if ($page === 'patients' && $pid) {
+            $tab = in_array($_GET['tab'] ?? '', ['rx','xrays','history'], true) ? $_GET['tab'] : 'overview';
+            $tabCounts = $clinic->patients->tabCounts($pid);
+            if ($tab === 'rx') {
+                $prescriptions = $clinic->prescriptions->history($pid);
+            } elseif ($tab === 'xrays') {
+                $images = $clinic->images->history($pid);
+            }
+        }
         $title = $pid ? ($page === 'admission' ? 'Edit patient' : $person['name']) : $pages[$page];
         $dentists = $clinic->dentists();
         $services = $clinic->services();
         $visits = match ($page) {
             'home' => $clinic->appointments->visits($today),
             'schedule' => $clinic->appointments->visits($day),
-            'patients' => $pid ? $clinic->appointments->visits('', $pid) : null,
+            'patients' => $pid && in_array($tab, ['overview','history'], true) ? $clinic->appointments->visits('', $pid, preview: $tab === 'overview') : null,
             'billing' => $clinic->appointments->visits('', 0, true),
             default => null
         };
@@ -115,10 +154,10 @@ final class Application
             $week = $clinic->week();
         }
         $dueCount = $clinic->plans->dueCount();
-        if ($page === 'followups' || ($page === 'patients' && $pid)) {
+        if ($page === 'followups' || ($page === 'patients' && $pid && $tab==='overview')) {
             $items = $clinic->plans->items($pid);
         }
-        $payments = ($page === 'billing' || $pid) ? $clinic->billing->history($pid) : [];
+        $payments = ($page === 'billing' || ($pid && isset($visits))) ? $clinic->billing->history($pid) : [];
         $flash = $_SESSION['flash'] ?? '';
         unset($_SESSION['flash']);
         require __DIR__ . '/Views/layout.php';

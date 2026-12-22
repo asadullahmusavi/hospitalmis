@@ -1,6 +1,7 @@
 <?php
+$preview = $page === 'patients' && $tab === 'overview';
 $heading = match ($page) {
-    'patients'=>'Visit history', 'billing'=>'Treatment invoices',
+    'patients'=>$preview ? 'Latest appointments' : 'Visit history', 'billing'=>'Treatment invoices',
     'home'=>'Today’s appointments', default=>date('l, j F Y', strtotime($day))
 };
 ?>
@@ -8,6 +9,7 @@ $heading = match ($page) {
   <div class="panel-head">
     <h2><?=$heading?> <span class="counter"><?=count($visits)?></span></h2>
     <?php if ($page === 'home'): ?><a href="?p=schedule">Full schedule <?=icon('arrow')?></a>
+    <?php elseif ($preview): ?><a href="?p=patients&amp;id=<?=$pid?>&amp;tab=history">All visits <?=icon('arrow')?></a>
     <?php elseif ($visits): ?><input type="search" data-filter placeholder="Search records" aria-label="Search records"><?php endif ?>
   </div>
   <?php if (!$visits): ?>

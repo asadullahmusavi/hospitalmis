@@ -33,6 +33,24 @@ final class Input
         return (int) $value;
     }
 
+    public function choice(string $field, array $options): string
+    {
+        $value = $this->text($field);
+        if (!in_array($value, $options, true)) {
+            throw new DomainException("Choose a valid $field.");
+        }
+        return $value;
+    }
+
+    public function pastOrToday(string $field): string
+    {
+        $day = $this->text($field, 10);
+        if (!self::validDate($day) || $day > date('Y-m-d')) {
+            throw new DomainException('Choose a valid date up to today.');
+        }
+        return $day;
+    }
+
     public static function validDate(string $day): bool
     {
         $date = DateTimeImmutable::createFromFormat('!Y-m-d', $day);

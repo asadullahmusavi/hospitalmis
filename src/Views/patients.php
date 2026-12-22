@@ -1,4 +1,31 @@
-<?php if ($person): ?>
+<?php if ($person):
+$tabs = ['overview'=>['tooth','Overview'], 'rx'=>['rx','Prescriptions'], 'xrays'=>['xrays','X-rays'], 'history'=>['history','Visit history']];
+?>
+<div class="casebar">
+  <div class="case-nav" aria-label="Patient sections">
+    <?php foreach ($tabs as $key=>[$symbol,$label]): ?>
+      <a href="?p=patients&amp;id=<?=$pid?>&amp;tab=<?=$key?>" <?=$tab===$key?'aria-current="page"':''?>>
+        <?=icon($symbol)?><?=$label?>
+        <?php if (isset($tabCounts[$key])): ?>
+          <span><?=$tabCounts[$key]?></span>
+        <?php endif ?>
+      </a>
+    <?php endforeach ?>
+  </div>
+  <small>Patient #<?=$pid?></small>
+</div>
+<?php if ($tab!=='overview'): ?>
+  <div class="case-info"><?=avatar($person['name'],$pid)?>
+    <b><?=h($person['name'])?></b> <span><?=h($person['dob'])?></span>
+    <span><?=h($person['phone'])?></span>
+    <span class="allergy">Allergies · <?=h($person['allergies']?:'Unknown')?></span>
+  </div>
+  <?php if ($tab==='rx'): ?>
+    <?php require __DIR__.'/prescriptions.php' ?>
+  <?php elseif ($tab==='xrays'): ?>
+    <?php require __DIR__.'/xrays.php' ?>
+  <?php endif ?>
+<?php else: ?>
 <section class="panel profile">
   <div class="profile-info">
     <a href="?p=patients"><?=icon('back')?> All patients</a>
@@ -35,6 +62,7 @@
   </a>
 </section>
 <?php require __DIR__.'/partials/plan.php' ?>
+<?php endif ?>
 <?php else: ?>
 <section class="panel records">
   <div class="panel-head">

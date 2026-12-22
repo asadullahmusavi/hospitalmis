@@ -7,5 +7,8 @@
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/css/chart.css">
   <link rel="stylesheet" href="/css/workflow.css">
+  <link rel="stylesheet" href="/css/desktop.css">
+  <link rel="stylesheet" href="/css/clinical.css">
+  <link rel="stylesheet" href="/css/finance.css">
   <script type="module" src="/app.js"></script>
 </head>

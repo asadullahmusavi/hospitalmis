@@ -1,0 +1,283 @@
+:root {
+  --blue: #1d60df;
+  --blue-light: #e9f2ff;
+  --line: #dfe6ef;
+  --shadow: 0 2px 3px #14264303, 0 4px 12px #172a4404;
+}
+body.app {
+  background: #f2f5f9;
+  font-variant-numeric: tabular-nums;
+}
+.app aside {
+  background: linear-gradient(168deg, #10284b, #101e36 68%);
+  color: #fff;
+  border: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #304666 transparent;
+}
+aside .brand {
+  border-bottom: 1px solid #ffffff13;
+}
+aside .brand b {
+  color: #72ceef;
+}
+aside .brand span {
+  background: linear-gradient(140deg, #20bbd8, #2672e5);
+}
+aside nav small {
+  color: #8fa7c7;
+  margin: 22px 13px 9px;
+  letter-spacing: 1.4px;
+}
+aside nav a {
+  color: #c5d3e7;
+  font-weight: 500;
+  padding-block: 10px;
+  margin: 3px 0;
+}
+aside nav a .icon {
+  color: #9cb5d5;
+}
+aside nav a:hover,
+aside .bare:hover {
+  background: #ffffff11;
+  color: white;
+}
+aside nav a[aria-current] {
+  background: #245fca;
+  color: white;
+  box-shadow: inset 3px 0 #62deec;
+}
+aside nav a[aria-current] svg {
+  color: white;
+}
+aside .clinic-location,
+aside .account small,
+aside .bare {
+  color: #9db2ce;
+}
+aside .account {
+  border-color: #ffffff1f;
+}
+aside .account .avatar {
+  background: #244578;
+  color: #abdeff;
+}
+aside footer {
+  padding-top: 12px;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  gap: 13px;
+  box-shadow: 0 1px 3px #10284b06;
+}
+.topbar time {
+  font-weight: 650;
+}
+.topbar .lookup {
+  width: clamp(230px, 24vw, 390px);
+}
+.app .panel {
+  border-radius: 12px;
+}
+.app h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #142844;
+}
+.back {
+  border: 1px solid var(--line);
+  background: white;
+  display: inline-grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  border-radius: 8px;
+  color: #415674;
+}
+.app .metrics .panel {
+  padding: 18px;
+  position: relative;
+  overflow: hidden;
+}
+.app .metrics .panel:before {
+  content: '';
+  height: 3px;
+  position: absolute;
+  inset: 0 0 auto;
+  background: #377feb;
+  opacity: 0.68;
+}
+.app .metrics .panel:nth-child(2):before {
+  background: #8271dd;
+}
+.app .metrics .panel:nth-child(3):before {
+  background: #16b590;
+}
+.app .metrics .panel:nth-child(4):before {
+  background: #ec9f45;
+}
+.app .metrics .panel > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.metrics small {
+  font-weight: 550;
+}
+.app .metrics strong {
+  line-height: 1.35;
+  margin-top: 2px;
+}
+.app .metrics span {
+  border-radius: 10px;
+}
+.app .records th {
+  color: #53667f;
+  background: #f5f8fc;
+}
+.app .records tbody tr:hover {
+  background: #f2f7ff;
+}
+.app .records .scroll {
+  scrollbar-color: #ced9e8 transparent;
+  scrollbar-width: thin;
+}
+.app .amount {
+  font-weight: 650;
+  color: #203550;
+}
+.app .wrap-cell {
+  white-space: normal;
+  min-width: 140px;
+  max-width: 310px;
+  overflow-wrap: anywhere;
+}
+.text-action {
+  width: auto;
+  font-size: 12px;
+  color: #a53742;
+}
+button.destructive {
+  background: #bf3746;
+}
+.app button:active:not(:disabled):not([data-tooth]) {
+  transform: translateY(1px);
+}
+.app dialog {
+  border: 0;
+  max-width: 95vw;
+}
+.app dialog::backdrop {
+  background: #10234266;
+  backdrop-filter: blur(3px);
+}
+.app dialog .stack {
+  gap: 15px;
+}
+.app dialog h2 + .stack {
+  margin-top: 18px;
+}
+.app .queue-bar {
+  background: linear-gradient(105deg, #fff, #f9fcff);
+}
+@media (min-width: 1151px) {
+  :root {
+    --side: 220px;
+    --bar: 60px;
+    --gap: 17px;
+  }
+  .workspace main {
+    padding-inline: clamp(22px, 2.15vw, 44px);
+  }
+  .app header {
+    padding-block: 19px;
+    min-height: 78px;
+  }
+  .app .admission {
+    min-height: calc(100dvh - var(--bar) - 100px);
+  }
+}
+@media (max-height: 820px) {
+  aside nav small {
+    margin-top: 15px;
+  }
+  aside nav a {
+    padding-block: 9px;
+  }
+  aside .clinic-location {
+    padding-block: 10px;
+  }
+  .app .metrics .panel {
+    padding: 14px;
+  }
+}
+@media (max-width: 900px) {
+  .topbar {
+    gap: 8px;
+  }
+  aside .brand {
+    height: 50px;
+  }
+  .topbar .lookup {
+    width: auto;
+    min-width: 0;
+  }
+}
+@media (max-width: 550px) {
+  .app .metrics .panel {
+    padding: 12px;
+  }
+  .app .metrics span {
+    width: 30px;
+    height: 30px;
+  }
+  .app .metrics .icon {
+    width: 17px;
+    height: 17px;
+  }
+  .app header h1 {
+    font-size: 21px;
+  }
+  .topbar kbd {
+    display: none;
+  }
+  .lookup input {
+    padding-right: 10px;
+  }
+  .topbar .results {
+    min-width: min(280px, 76vw);
+  }
+  .app .panel-head {
+    flex-wrap: wrap;
+    min-height: 54px;
+    height: auto;
+    padding-block: 12px;
+  }
+  .app dialog {
+    padding: 19px !important;
+  }
+  .app dialog .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.results a[aria-selected='true'] {
+  background: #edf4ff;
+  color: #104db7;
+  box-shadow: inset 3px 0 var(--blue);
+}
+.results a {
+  padding: 9px 12px;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.results a small {
+  font-weight: 400;
+  margin-top: 2px;
+}
+.results a:hover {
+  color: #174ec3;
+}

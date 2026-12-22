@@ -1,0 +1,327 @@
+.period,
+.quick-ranges,
+.dates,
+.series-key,
+.report-period,
+.series-key span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.period {
+  justify-content: space-between;
+  padding: 12px 15px;
+  margin-bottom: var(--gap);
+}
+.quick-ranges {
+  gap: 5px;
+}
+.quick-ranges a,
+.dates span {
+  font-size: 12px;
+  color: #596a82;
+}
+.quick-ranges a {
+  padding: 7px 10px;
+  border-radius: 7px;
+}
+.quick-ranges a:hover,
+.quick-ranges [aria-current] {
+  background: #eaf2ff;
+  color: #165bdc;
+  text-decoration: none;
+}
+.dates input,
+.dates button {
+  height: 34px;
+  min-height: 34px;
+  font-size: 12px;
+  padding-inline: 9px;
+}
+.report-period {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+.report .metrics .panel:nth-child(2):before,
+.series-key span:first-child:before,
+.bar-pair i:first-child,
+.amount-row .received {
+  background: #137eeb;
+}
+.report .metrics .panel:nth-child(3):before,
+.series-key span:last-child:before,
+.bar-pair i:last-child,
+.amount-row .spent {
+  background: #f18a4a;
+}
+.report .metrics .panel:nth-child(4) {
+  background: linear-gradient(120deg, #173e65, #132849);
+  color: white;
+  border-color: #173e65;
+}
+.report .metrics .panel:nth-child(4):before {
+  background: #1fe6c8;
+}
+.report .metrics .panel:nth-child(4) small {
+  color: #c5d7ee;
+}
+.report .metrics .color-3 {
+  background: #25556a;
+  color: #66ebd9;
+}
+.report .metrics .color-2 {
+  background: #fff0e3;
+  color: #ca6227;
+}
+.report .metrics .color-1 {
+  background: #e3f4ff;
+  color: #1776db;
+}
+.report .metrics .color-0 {
+  background: #eeebff;
+  color: #6c54c8;
+}
+.report .metrics .panel:first-child:before,
+.amount-row .billed {
+  background: #8473dc;
+}
+.finance-grid {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  margin-bottom: var(--gap);
+}
+.finance-grid > .panel {
+  padding: var(--pad);
+}
+.series-key {
+  font-size: 11px;
+  gap: 14px;
+  color: #50637d;
+}
+.series-key span:before {
+  content: '';
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+}
+.plot-area {
+  display: flex;
+  gap: 10px;
+  height: 175px;
+  margin: 24px 0 44px;
+}
+.axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+}
+.axis small,
+.bucket small {
+  font-size: 10px;
+}
+.series {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  background: repeating-linear-gradient(#e5ebf1 0 1px, transparent 1px 25%);
+  border-bottom: 1px solid var(--line);
+}
+.bucket {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.bar-pair {
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 2px;
+  padding-inline: 8%;
+}
+.bar-pair i {
+  width: 38%;
+  max-width: 32px;
+  border-radius: 4px 4px 0 0;
+}
+.bucket small {
+  display: block;
+  margin-top: 7px;
+  white-space: nowrap;
+}
+.bar-hint {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  color: white;
+  background: #172c49ed;
+  font-size: 12px;
+  padding: 9px;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 7px;
+}
+.bucket:hover,
+.bucket:focus-visible {
+  background: #2569cb08;
+}
+.bucket:is(:hover, :focus-visible) .bar-hint {
+  display: block;
+}
+.breakdown > .row {
+  margin-bottom: 16px;
+}
+.breakdown > .row b {
+  font-size: 13px;
+  color: #52657b;
+}
+.amount-row {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  padding: 7px 0;
+}
+.amount-row > div + div {
+  background: #f0f3f7;
+  height: 6px;
+  border-radius: 4px;
+  margin-top: 6px;
+}
+.amount-row i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.daily :is(td, th):not(:first-child) {
+  text-align: right;
+}
+.daily th {
+  white-space: normal;
+}
+.paper-head {
+  display: none;
+}
+@media (max-width: 1050px) {
+  .finance-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 650px) {
+  .period {
+    padding: 10px;
+  }
+  .dates {
+    gap: 4px;
+  }
+  .dates input {
+    width: 116px;
+    padding: 3px;
+  }
+  .quick-ranges a {
+    font-size: 11px;
+    padding-inline: 5px;
+  }
+  .bucket:nth-child(even) small {
+    visibility: hidden;
+  }
+  .plot-area {
+    height: 125px;
+  }
+}
+@media print {
+  body.app[data-page='reports'] {
+    background: white;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .app[data-page='reports'] .workspace {
+    display: block !important;
+    margin: 0;
+  }
+  .app[data-page='reports'] :is(header, .topbar, .period, .bar-hint) {
+    display: none;
+  }
+  .paper-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .finance-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-auto-flow: row;
+  }
+  .report .panel {
+    break-inside: avoid;
+  }
+  .report .daily,
+  .report .scroll {
+    break-inside: auto;
+    overflow: visible;
+    max-height: none;
+  }
+  .report .daily :is(td, th) {
+    padding: 5px;
+    font-size: 11px;
+  }
+  .report .daily tr {
+    break-inside: avoid;
+  }
+  .report .bucket:nth-child(even) small {
+    visibility: hidden;
+  }
+
+  .app[data-page='reports'] {
+    --gap: 10px;
+    --pad: 10px;
+  }
+  .app[data-page='reports'] .workspace main {
+    padding: 6mm;
+  }
+  .report .metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .report .metrics .panel {
+    padding: 9px;
+  }
+  .report .metrics span {
+    display: none;
+  }
+  .report .metrics strong {
+    font-size: 14px;
+  }
+  .report .panel {
+    box-shadow: none;
+  }
+  .report h2 {
+    font-size: 13px;
+  }
+  .report .amount-row {
+    padding: 3px 0;
+    font-size: 11px;
+  }
+  .report .amount-row > div + div {
+    margin-top: 2px;
+    height: 4px;
+  }
+  .report .plot-area {
+    height: 106px;
+    margin: 14px 0 30px;
+  }
+  .report .daily .panel-head {
+    min-height: 36px;
+    break-after: avoid;
+  }
+  .report .daily th {
+    position: static;
+  }
+  .report .daily thead {
+    display: table-header-group;
+  }
+}

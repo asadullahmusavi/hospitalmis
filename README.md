@@ -18,6 +18,25 @@ XAMPP PHP serves the public directory on the first free local port from 8080 thr
 
 By default the database starts with 12 fictional Afghan patients, 3 dentists, 6 example services, 44 appointments, 33 completed visits and 33 sample payments. Do not contact the sample numbers. For an empty clinic, run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start.ps1 -EmptyClinic` in the project folder on the very first run. This retains the service catalog.
 
+## Desktop workspace
+
+Toggle the sidebar for more space or use the full-screen button in the top bar. The browser remembers the desktop sidebar setting. Press **Ctrl+K**, type part of a patient name, phone or #ID, and use the arrow keys and Enter to open a record. The patient overview shows the admission chart, treatment plan and three latest appointments. **Visit history** has the complete list.
+
+## Prescriptions and X-rays
+
+- Open **Patients → select a patient → Prescriptions → New prescription**. Check the identity and recorded allergies. Select the dentist and issue date. Enter up to 12 medications with strength, dose, directions and duration. The app stores the dentist’s entries without generating recommendations or checking for drug interactions.
+- **View & print** opens a copy for review and signature. The printed name, birth date and dentist reflect the issue record. To correct an entry, void it with a reason and create a replacement. The voided record remains visible in history.
+- Open **X-rays → Add X-ray** to upload one JPEG or PNG of up to 10 MB and 40 megapixels. Choose the type and capture date, then optionally enter FDI tooth numbers and notes. DICOM files require a separate viewer. This feature is for reference and record management.
+- Search by image type, date, tooth or notes. Open a thumbnail to zoom, drag, rotate or adjust contrast. These changes affect the view only. Download the original to retrieve the uploaded bytes. **Archive** hides it from the active list. Select **Include archived** to restore an image.
+- Original images and any embedded metadata are stored in the database. Protect exports and backups as patient records. Allow for increased database size, and include binary data when backing up, for example with the MySQL dump option `--hex-blob`.
+
+## Expenses and financial reports
+
+1. Choose **Add expense** from Billing or Expenses. Record a positive whole AFN amount, date paid, payee, category, method and optional note or receipt reference. The ledger supports date, category, status and text filters. Totals cover all paid expenses in the date range. A void requires a reason and excludes the entry from totals.
+2. Choose **View report** to carry the selected date range into Financial reports. Quick ranges end today. Custom dates are inclusive in Kabul time.
+3. **Treatment fees** counts completed visits by appointment date. **Collected** tracks each payment by the date received, including partial payments for earlier visits. **Net cash flow** subtracts non-voided expenses by payment date from collections. Estimates and unpaid fees do not increase net cash flow.
+4. Hover over or focus a chart column to see its date range and amounts. Review expenses by category, receipts by method, and fees by service. Print the report or export the daily totals and overall total as CSV. Days with no activity are omitted from the table and CSV. The CSV contains no patient identifiers.
+
 ## Patient admission
 
 Select **Patient admission** in the sidebar or **Add patient** on Overview. Record patient information and the reason for the visit. The chart is optional for general visits.
@@ -68,6 +87,13 @@ erDiagram
   care_items ||--o{ care_teeth : includes
   appointments |o--o| care_items : schedules
   appointments ||--o| visit_flow : tracks
+  patients ||--o{ prescriptions : receives
+  dentists ||--o{ prescriptions : issues
+  prescriptions ||--|{ prescription_lines : contains
+  patients ||--o{ patient_xrays : has
+  patient_xrays ||--o{ xray_teeth : covers
+  patient_xrays ||--|{ xray_chunks : stores
+  users ||--o{ expenses : records
 ```
 
 Each completed visit has one treatment, which also serves as its invoice. Its fee is stored independently of the catalog. The remaining balance is computed from payments. Completion and payment recording use database transactions. Cancelled visits remain in the history.
@@ -77,13 +103,16 @@ Each completed visit has one treatment, which also serves as its invoice. Its fe
 - The front controller in `public/index.php` loads the request handler in `src/Application.php`. PHP views are grouped by screen in `src/Views`.
 - `PatientRecords`, `Appointments` and `Billing` own their database transactions. `ToothSelection` validates FDI codes for admissions and treatments.
 - `public/js/anatomy.js` builds the meshes. `renderer.js` handles projection, shading and surface picking. `chart.js` manages form and interaction state.
-- Start through DentaMIS.cmd after updating. The setup script adds the chart tables with CREATE TABLE IF NOT EXISTS. Earlier single-tooth treatment records remain readable. Back up the database before upgrading.
+- `RecordActions` dispatches writes to `Prescriptions`, `PatientImages`, `Expenses` and the care plan service. Prescription lines, image files and tooth associations use transactions. `ReportPeriod` defines the date boundaries for the ledger and `FinancialReport`.
+- Stop the web server with Ctrl+C and back up `dentamis_xampp` before upgrading. Restart with DentaMIS.cmd after updating. Setup uses CREATE TABLE IF NOT EXISTS and skips demo entries when a user already exists. Earlier single-tooth treatment records remain readable.
 
 ## Integration checks
 
-Run `node tests/chart.mjs` with Node 22.7+ to test rendering and surface selection at three sizes. Node is only needed for this test.
+Run `node tests/chart.mjs` with Node 22.7+ to test rendering and surface selection at three sizes. The application itself does not require Node.
 
-On a separate test machine with PHP 8.4 and pdo_mysql, provision a disposable MySQL database named denta. Set DB_HOST, DB_PORT, DB_USER, DB_PASSWORD and ADMIN_PASSWORD for the test instance. Run `php database/setup.php` with demo data enabled. Then set DENTA_TEST=yes and run `php tests/integration.php` once. The test writes records.
+On a separate test machine with PHP 8.4 and pdo_mysql, provision a disposable MySQL database named denta. Set DB_HOST, DB_PORT, DB_USER, DB_PASSWORD and ADMIN_PASSWORD for the test instance. Run `php database/setup.php` with demo data enabled. Then set DENTA_TEST=yes and run `php tests/integration.php` once. The test writes records and checks the appointment workflow, prescription rollback and voiding, invalid uploads, separate service and payment dates, and expense/report reconciliation.
+
+For image checks, start `php -S 127.0.0.1:8080 -t public` on that disposable instance. In another shell with the same ADMIN_PASSWORD and DENTA_TEST=yes, run `node tests/images.mjs`. This uploads a synthetic PNG to demo patient #1.
 
 ## Scope
 

@@ -1,5 +1,7 @@
+import { setupDesktop } from './js/desktop.js'
 import { watchSlots } from './js/slots.js'
 import { filterRecords, openDialog, setupPlanning } from './js/workflow.js'
+import { setupClinical } from './js/clinical.js'
 const chart = document.querySelector('[data-chart]')
 const previews = document.querySelectorAll('.showcase canvas, [data-preview]')
 if (chart || previews.length) {
@@ -48,43 +50,8 @@ document.querySelectorAll('[data-copy-teeth]').forEach((button) => {
   }
 })
 setupPlanning()
+setupClinical()
 document.querySelectorAll('[data-filter]').forEach(filterRecords)
 
-const lookup = document.querySelector('#lookup')
-if (lookup) {
-  const results = document.querySelector('.results')
-  const links = [...results.querySelectorAll('a')]
-  lookup.oninput = lookup.onfocus = () => {
-    const query = lookup.value.toLowerCase().trim()
-    results.hidden = !query
-    let count = 0
-    for (const link of links) {
-      link.hidden = !link.textContent.toLowerCase().includes(query)
-      if (!link.hidden) count++
-    }
-    results.querySelector(':scope > small').hidden = count > 0
-  }
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.lookup')) results.hidden = true
-  })
-  document.addEventListener('keydown', (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === 'k' && !document.querySelector('dialog[open],.expanded')) {
-      e.preventDefault()
-      lookup.focus()
-      lookup.select()
-    }
-    if (e.key === 'Escape') results.hidden = true
-    if (e.target === lookup && !results.hidden && e.key === 'Enter')
-      links.find((el) => !el.hidden)?.click()
-  })
-  document.querySelector('#toggle-sidebar').onclick = () => document.body.classList.toggle('compact')
-  const timer = new Intl.DateTimeFormat('en-GB', {
-    hour: '2-digit',
-    minute: '2-digit',
-    timeZone: 'Asia/Kabul',
-  })
-  setInterval(() => {
-    document.querySelector('time').textContent = timer.format(new Date())
-  }, 10000)
-}
+setupDesktop()
 document.querySelectorAll('[data-slots]').forEach(watchSlots)

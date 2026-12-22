@@ -71,6 +71,7 @@ export function filterRecords(input) {
   const rows = section.querySelectorAll('tbody tr')
   const buttons = [...section.querySelectorAll('[data-stage]')]
   const dentist = section.querySelector('[data-dentist-filter]')
+  const category = section.querySelector('[data-category-filter]')
   const initial = new URLSearchParams(location.search).get('stage')
   let stage = buttons.find((el) => el.dataset.stage === initial)?.dataset.stage || ''
   function refresh() {
@@ -79,6 +80,7 @@ export function filterRecords(input) {
     for (const row of rows) {
       row.hidden =
         (stage && row.dataset.state !== stage) ||
+        (category?.value && row.dataset.category !== category.value) ||
         (dentist?.value && row.dataset.dentist !== dentist.value) ||
         !row.textContent.toLowerCase().includes(query)
       if (!row.hidden) count++
@@ -96,6 +98,7 @@ export function filterRecords(input) {
       refresh()
     }
   input.oninput = refresh
+  if (category) category.onchange = refresh
   if (dentist) dentist.onchange = refresh
   refresh()
 }

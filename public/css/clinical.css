@@ -1,0 +1,357 @@
+.casebar,
+.case-nav,
+.case-nav a,
+.case-info {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.casebar {
+  border-bottom: 1px solid #d5dfec;
+  margin-bottom: var(--gap);
+  justify-content: space-between;
+}
+.case-nav {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  gap: 20px;
+}
+.case-nav a {
+  padding: 6px 2px 13px;
+  color: #61758d;
+  font-size: 13px;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+}
+.case-nav a:hover,
+.case-nav [aria-current] {
+  color: var(--blue);
+  text-decoration: none;
+  border-color: var(--blue);
+}
+.case-nav span {
+  padding: 0 6px;
+  border-radius: 5px;
+  background: #e2e9f3;
+  font-size: 11px;
+}
+.case-info {
+  background: white;
+  border: 1px solid var(--line);
+  padding: 13px 19px;
+  border-radius: 10px;
+  margin-bottom: var(--gap);
+  color: #536783;
+  font-size: 13px;
+  gap: 16px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.case-info .allergy {
+  margin-left: auto;
+}
+.allergy {
+  background: #fff5e6;
+  padding: 8px 12px;
+  border-radius: 7px;
+  color: #8b4a17;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.blank-state {
+  text-align: center;
+  margin: 54px auto;
+  color: #667890;
+  max-width: 380px;
+  padding-inline: 18px;
+  font-size: 13px;
+}
+.blank-state > .icon {
+  width: 47px;
+  height: 47px;
+  background: #eaf3ff;
+  color: var(--blue);
+  padding: 11px;
+  border-radius: 14px;
+}
+.blank-state h3 {
+  margin: 12px 0 4px;
+  color: #233851;
+  font-size: 16px;
+}
+.rx-editor,
+.rx-sheet {
+  width: min(680px, 95vw);
+}
+.app .rx-editor .stack {
+  margin-top: 14px;
+  gap: 11px;
+}
+.rx-editor,
+#upload {
+  scroll-padding-bottom: 75px;
+}
+.rx-editor .stack > button:last-child,
+#upload .stack > button:last-child {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  box-shadow: 0 8px 0 13px white, 0 -4px 0 6px white;
+}
+.medications {
+  display: grid;
+  gap: 8px;
+}
+.med {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 10px;
+  min-width: 0;
+  background: #f7faff;
+  padding: 15px;
+  position: relative;
+  margin: 0;
+}
+.med legend {
+  font-size: 12px;
+  color: var(--blue);
+  font-weight: 650;
+  padding: 0 6px;
+}
+.med .bare {
+  position: absolute;
+  right: 6px;
+  top: -10px;
+  background: white;
+  border: 1px solid var(--line);
+  height: 24px;
+  width: 24px;
+}
+.med label input {
+  margin-top: 4px;
+}
+.rx-sheet > .row {
+  border-bottom: 2px solid var(--blue);
+  padding-right: 44px;
+}
+.rx-sheet .brand {
+  padding: 0;
+}
+.rx-ident {
+  padding-block: 18px;
+}
+.rx-line {
+  padding-block: 13px;
+  border-top: 1px solid var(--line);
+  break-inside: avoid;
+}
+.rx-line p,
+.rx-sheet p {
+  margin-block: 4px;
+  color: #415371;
+}
+.signature {
+  margin: 68px 0 12px auto;
+  border-top: 1px solid #526177;
+  text-align: center;
+  padding: 5px;
+  width: 190px;
+}
+.archived {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 450;
+}
+.archived input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--blue);
+}
+.file-zone {
+  border: 1px dashed #8da9d3;
+  padding: 14px;
+  background: #f5f9ff;
+  border-radius: 10px;
+}
+.file-zone input {
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+.file-zone ::file-selector-button {
+  background: #e4eeff;
+  color: #2155a7;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  margin-right: 9px;
+}
+.file-zone img {
+  display: block;
+  width: 100%;
+  height: 110px;
+  object-fit: contain;
+  background: #102138;
+  border-radius: 7px;
+  margin-top: 10px;
+}
+.imaging .panel-head,
+.imaging .actions {
+  flex-wrap: wrap;
+  height: auto;
+  gap: 12px;
+}
+.imaging .panel-head {
+  padding-block: 12px;
+}
+#scan-search {
+  width: min(215px, 100%);
+  height: 35px;
+  margin: 0;
+}
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(265px, 100%), 1fr));
+  gap: 16px;
+}
+.image-grid:has(.scan:not([hidden])) {
+  padding: var(--pad);
+}
+.scan {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  min-width: 0;
+}
+.scan-preview {
+  background: #0e192a;
+  width: 100%;
+  height: 205px;
+  position: relative;
+  display: block;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+}
+.scan-preview:hover {
+  background: #12294a;
+}
+.scan-preview span {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  background: #ffffff21;
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+}
+.scan-preview img {
+  object-fit: contain;
+  width: 100%;
+  height: 100%;
+}
+.scan-body {
+  padding: 14px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.scan-body p {
+  margin: 9px 0 15px;
+  max-height: 120px;
+  overflow: auto;
+  white-space: normal;
+}
+.scan-body .row:last-child {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.scan-body .icon {
+  width: 15px;
+}
+.scan[data-archived] .scan-body {
+  background: #f2f5fa;
+}
+.scan[data-archived] b:before {
+  content: 'Archived · ';
+  color: #ac4747;
+}
+#viewer {
+  background: #101c2f;
+  color: #fff;
+  width: 92vw;
+}
+#viewer .actions {
+  margin-top: 14px;
+}
+#viewer h2 {
+  font-size: 14px;
+}
+#viewer .viewer-stage {
+  overflow: hidden;
+  height: 67dvh;
+  touch-action: none;
+  background: #050c17;
+  cursor: grab;
+  margin-top: 20px;
+}
+.viewer-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+#viewer label,
+#viewer a {
+  color: #b9dcff;
+}
+#viewer label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#viewer input {
+  padding: 0;
+  height: 20px;
+  margin: 0;
+  width: 110px;
+}
+#viewer a {
+  margin-left: auto;
+}
+@media (max-width: 800px) {
+  .casebar > small {
+    display: none;
+  }
+  .case-info {
+    gap: 9px;
+    padding: 10px;
+  }
+  .case-info .allergy {
+    margin-left: 0;
+  }
+  .med {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .case-nav {
+    gap: 14px;
+  }
+  #viewer .viewer-stage {
+    height: 48dvh;
+  }
+}
+@media print {
+  .rx-sheet {
+    font-size: 12pt;
+  }
+  .rx-sheet .signature {
+    break-inside: avoid;
+  }
+}

@@ -32,6 +32,16 @@ final class PatientRecords
         return $patient;
     }
 
+    public function tabCounts(int $id): array
+    {
+        return $this->db->query(
+            'SELECT (SELECT COUNT(*) FROM prescriptions WHERE patient_id=?) rx,
+                    (SELECT COUNT(*) FROM patient_xrays WHERE patient_id=? AND archived_at IS NULL) xrays,
+                    (SELECT COUNT(*) FROM appointments WHERE patient_id=?) history',
+            [$id, $id, $id]
+        )->fetch();
+    }
+
     public function save(array $data, int $user, int $id = 0): int
     {
         $input = new Input($data);

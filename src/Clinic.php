@@ -8,6 +8,10 @@ final class Clinic
     public readonly CarePlan $plans;
     public readonly VisitQueue $queue;
     public readonly Billing $billing;
+    public readonly Prescriptions $prescriptions;
+    public readonly PatientImages $images;
+    public readonly Expenses $expenses;
+    public readonly FinancialReport $reports;
 
     public function __construct(private readonly Database $db)
     {
@@ -16,6 +20,10 @@ final class Clinic
         $this->plans = new CarePlan($db);
         $this->queue = new VisitQueue($db);
         $this->billing = new Billing($db);
+        $this->prescriptions = new Prescriptions($db);
+        $this->images = new PatientImages($db);
+        $this->expenses = new Expenses($db);
+        $this->reports = new FinancialReport($db);
     }
 
     public function authenticate(string $username, string $password): int

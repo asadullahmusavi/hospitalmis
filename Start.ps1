@@ -65,7 +65,7 @@ $settings = Get-Content -LiteralPath $env:DENTA_CONFIG -Raw | ConvertFrom-Json
 $env:DB_PASSWORD=$settings.db
 Remove-Item Env:DENTA_ROOT_PASSWORD,Env:DENTA_CONFIG,Env:DENTA_MYSQL -ErrorAction SilentlyContinue
 $url="http://127.0.0.1:$port"
-$web=Start-Process -FilePath $php -WorkingDirectory $PSScriptRoot -ArgumentList @('-d','display_errors=Off','-S',"127.0.0.1:$port",'-t','public') -WindowStyle Hidden -PassThru
+$web=Start-Process -FilePath $php -WorkingDirectory $PSScriptRoot -ArgumentList @('-d','display_errors=Off','-d','upload_max_filesize=10M','-d','post_max_size=12M','-S',"127.0.0.1:$port",'-t','public') -WindowStyle Hidden -PassThru
 try {
     for ($i=0; $i -lt 40; $i++) {
         Start-Sleep -Milliseconds 250

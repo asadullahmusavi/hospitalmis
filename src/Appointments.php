@@ -105,7 +105,7 @@ final class Appointments
         });
     }
 
-    public function visits(string $day = '', int $patient = 0, bool $bills = false): array
+    public function visits(string $day = '', int $patient = 0, bool $bills = false, bool $preview = false): array
     {
         // The single-tooth field is retained for visits completed before the chart upgrade.
         $sql = "SELECT a.*, p.name patient, p.phone, p.allergies, d.name dentist, s.name service, s.price,
@@ -138,6 +138,10 @@ final class Appointments
         if ($bills) {
             $sql .= ' AND t.id IS NOT NULL';
         }
-        return $this->db->query($sql . ' ORDER BY a.starts_at ' . ($day ? 'ASC' : 'DESC'), $params)->fetchAll();
+        $sql .= ' ORDER BY a.starts_at ' . ($day ? 'ASC' : 'DESC');
+        if ($patient && $preview) {
+            $sql .= ' LIMIT 3';
+        }
+        return $this->db->query($sql, $params)->fetchAll();
     }
 }
