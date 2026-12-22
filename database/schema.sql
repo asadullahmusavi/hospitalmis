@@ -64,3 +64,30 @@ CREATE TABLE IF NOT EXISTS payments (
  FOREIGN KEY(treatment_id) REFERENCES treatments(id),
  FOREIGN KEY(received_by) REFERENCES users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Additive upgrades for existing XAMPP installations. An intake is the
+-- patient's current concern, independent of any completed treatment.
+CREATE TABLE IF NOT EXISTS patient_intakes (
+ patient_id INT PRIMARY KEY,
+ concern VARCHAR(500) NOT NULL DEFAULT '',
+ updated_by INT NOT NULL,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ FOREIGN KEY(patient_id) REFERENCES patients(id),
+ FOREIGN KEY(updated_by) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS intake_teeth (
+ patient_id INT NOT NULL,
+ tooth CHAR(2) NOT NULL,
+ PRIMARY KEY(patient_id, tooth),
+ CHECK (tooth REGEXP '^([1-4][1-8]|[5-8][1-5])$'),
+ FOREIGN KEY(patient_id) REFERENCES patient_intakes(patient_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS treatment_teeth (
+ treatment_id INT NOT NULL,
+ tooth CHAR(2) NOT NULL,
+ PRIMARY KEY(treatment_id, tooth),
+ CHECK (tooth REGEXP '^([1-4][1-8]|[5-8][1-5])$'),
+ FOREIGN KEY(treatment_id) REFERENCES treatments(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><?=h($title ?? 'Sign in')?> · Denta MIS</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/css/chart.css">
+  <script type="module" src="/app.js"></script>
+</head>

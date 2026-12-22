@@ -1,5 +1,5 @@
 <?php
-require __DIR__.'/../src/Clinic.php';
+require __DIR__.'/../src/bootstrap.php';
 $c = new Database();
 $c->install();
 $c->transaction(function() use ($c) {

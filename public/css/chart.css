@@ -1,0 +1,361 @@
+.dental {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.dental.expanded {
+  position: fixed;
+  z-index: 20;
+  inset: 12px;
+  box-shadow: 0 0 0 30px #112743aa;
+  overflow: auto;
+}
+.segmented {
+  display: inline-flex;
+  gap: 3px;
+  background: #f1f4f9;
+  border-radius: 9px;
+  padding: 3px;
+}
+.segmented button,
+.tool {
+  font-size: 12px;
+  min-height: 29px;
+  box-shadow: none;
+  background: none;
+  border-radius: 6px;
+  color: #61718a;
+  padding: 0 12px;
+  font-weight: 550;
+}
+.segmented button[aria-pressed='true'] {
+  background: white;
+  color: var(--blue);
+  box-shadow: 0 1px 4px #17365b21;
+}
+.segmented button:hover {
+  color: var(--blue);
+}
+.chart-area {
+  position: relative;
+  flex: 1;
+  min-height: 432px;
+  isolation: isolate;
+  background: radial-gradient(circle, #f8fbff, #eaf1fa);
+}
+.chart-area::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(#c9d8ea 0.8px, transparent 1px);
+  background-size: 17px 17px;
+  opacity: 0.5;
+}
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.stage canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 5px 5px #18345629);
+  touch-action: none;
+  cursor: grab;
+}
+.stage canvas:active {
+  cursor: grabbing;
+}
+.chart-toolbar {
+  position: absolute;
+  inset: 14px 14px auto;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 2;
+}
+.chart-toolbar > * {
+  pointer-events: auto;
+}
+.chart-toolbar .segmented,
+.zoom {
+  background: #fff;
+  border: 1px solid #dfe6ee;
+  box-shadow: 0 2px 6px #203a5f08;
+}
+.chart-toolbar .segmented button {
+  padding: 0 8px;
+  gap: 4px;
+  min-height: 27px;
+}
+.chart-toolbar .segmented button[aria-pressed='true'] {
+  background: var(--blue-light);
+  box-shadow: none;
+}
+.chart-toolbar .icon,
+.zoom .icon {
+  width: 16px;
+  height: 16px;
+}
+button.tool {
+  width: 35px;
+  height: 35px;
+  padding: 0;
+  box-shadow: none;
+  border-radius: 8px;
+  color: #445975;
+}
+.zoom {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: grid;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.zoom .tool {
+  border-radius: 0;
+  border: none;
+  width: 33px;
+  height: 33px;
+}
+.zoom button + button {
+  border-top: 1px solid var(--line);
+}
+.chart-hint {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  color: #657993;
+  font-size: 12px;
+  pointer-events: none;
+}
+.chart-hint svg {
+  margin-right: 4px;
+}
+.guides {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  stroke: #91a6bf;
+  stroke-width: 1;
+}
+.markers button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 25px;
+  height: 25px;
+  min-height: 0;
+  font-size: 12px;
+  color: #465c77;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: #f0f6fd;
+  box-shadow: none;
+}
+.markers button:hover,
+.markers button.hover,
+.numeric button:hover {
+  background: #d5e6ff;
+  color: #185bc9;
+}
+.dental [data-tooth][aria-pressed='true'] {
+  color: white;
+  background: #1568f4;
+  box-shadow: 0 2px 5px #196cef28;
+}
+.orientation {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  color: #7588a2;
+  font-size: 10px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 1.6px;
+}
+.orientation div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  letter-spacing: 0;
+  font-size: 12px;
+}
+.orientation i {
+  width: 80px;
+  border-bottom: 1px dashed #b1c1d4;
+}
+.shifted .markers,
+.shifted .guides,
+.shifted .orientation,
+.grid-view .zoom,
+.grid-view .chart-hint {
+  display: none;
+}
+.tooltip {
+  position: absolute;
+  pointer-events: none;
+  color: white;
+  background: #122745ee;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px #253a6730;
+  z-index: 3;
+}
+.selection {
+  padding: 15px var(--pad);
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.selection small {
+  display: block;
+  margin-top: 8px;
+}
+.selection .link {
+  font-size: 12px;
+}
+.counter {
+  display: inline-block;
+  background: #e8f1ff;
+  color: #2059c7;
+  margin-left: 4px;
+  text-align: center;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 105px;
+  overflow: auto;
+}
+.chips:not(:empty) {
+  margin-top: 8px;
+}
+.chips button {
+  background: #e6f0ff;
+  color: #145ed9;
+  font-size: 13px;
+  min-height: 27px;
+  padding: 0 9px;
+  box-shadow: none;
+}
+.chips button:hover {
+  background: #cddfff;
+}
+.numeric {
+  position: absolute;
+  inset: 56px 5% 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  font-size: 13px;
+}
+.tooth-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 5px;
+  max-width: 530px;
+}
+.tooth-grid button {
+  padding: 0;
+  background: white;
+  color: #2e476c;
+  border: 1px solid #d7e3f1;
+}
+@media (max-width: 1150px) {
+  .chart-toolbar {
+    inset: 8px 8px auto;
+  }
+  .chart-hint {
+    bottom: 10px;
+    left: 10px;
+    font-size: 11px;
+  }
+  .zoom {
+    right: 8px;
+    bottom: 8px;
+  }
+  .orientation i {
+    width: 50px;
+  }
+  .markers button {
+    width: 21px;
+    height: 21px;
+    font-size: 11px;
+  }
+  .segmented button {
+    padding: 0 7px;
+  }
+}
+@media (max-width: 775px) {
+  .chart-area {
+    min-height: clamp(445px, 105vw, 610px);
+  }
+}
+@media (max-width: 520px) {
+  .stage {
+    inset: 36px 0 26px;
+  }
+  .markers button {
+    font-size: 10px;
+    width: 19px;
+    height: 19px;
+  }
+  .orientation i {
+    width: 32px;
+  }
+  .orientation {
+    font-size: 9px;
+    gap: 5px;
+  }
+  .zoom {
+    display: flex;
+    bottom: 5px;
+  }
+  .zoom .tool {
+    height: 27px;
+    width: 28px;
+    border: 0;
+  }
+  .dental .panel-head {
+    padding-inline: 10px;
+    gap: 4px;
+  }
+  .dental h2 {
+    font-size: 14px;
+    gap: 5px;
+  }
+  .segmented button {
+    font-size: 11px;
+  }
+}
+.reset-labels {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  min-height: 32px;
+  padding: 0 10px;
+}
+@media (max-width: 520px) {
+  .reset-labels {
+    bottom: 5px;
+  }
+}

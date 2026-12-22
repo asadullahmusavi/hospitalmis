@@ -1,0 +1,59 @@
+<?php if ($person): ?>
+<section class="panel profile">
+  <div class="profile-info">
+    <a href="?p=patients"><?=icon('back')?> All patients</a>
+    <div class="identity">
+      <?=avatar($person['name'],$pid)?>
+      <div><b>Patient #<?=$pid?></b><small>Born <?=h($person['dob'])?></small></div>
+    </div>
+    <div class="contact"><?=icon('phone')?> <?=h($person['phone'])?> <?=icon('pin')?> <?=h($person['city'])?></div>
+    <small>Reason for visit</small><p><?=nl2br(h($person['concern'] ?: 'Not recorded'))?></p>
+    <small>Allergies</small><p><?=h($person['allergies'] ?: 'Unknown')?></p>
+  </div>
+  <a class="profile-chart" href="?p=admission&id=<?=$pid?>">
+    <?php
+      $permanent = array_filter($person['teeth'], static fn($code) => $code < 50);
+      $primary = array_diff($person['teeth'], $permanent);
+    ?>
+    <div class="previews">
+      <?php if ($permanent || !$primary): ?>
+        <canvas aria-label="Permanent teeth" data-preview="<?=h(implode(',', $permanent))?>"></canvas>
+      <?php endif ?>
+      <?php if ($primary): ?>
+        <canvas aria-label="Primary teeth" data-preview="<?=h(implode(',', $primary))?>"></canvas>
+      <?php endif ?>
+    </div>
+    <div>
+      <h2>Admission chart</h2>
+      <small>Marked for review</small>
+      <div class="chips">
+        <?php foreach ($person['teeth'] as $tooth): ?><span><?=h($tooth)?></span><?php endforeach ?>
+        <?php if (!$person['teeth']): ?><small>None selected</small><?php endif ?>
+      </div>
+      Edit chart <?=icon('arrow')?>
+    </div>
+  </a>
+</section>
+<?php else: ?>
+<section class="panel records">
+  <div class="panel-head">
+    <h2>Patient directory <span class="counter"><?=count($patients)?></span></h2>
+    <input data-filter type="search" placeholder="Search name, phone or city" aria-label="Search patients">
+  </div>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Patient</th><th>Patient ID</th><th>Mobile number</th><th>Birth date</th><th>City / district</th><th></th></tr></thead>
+      <tbody>
+        <?php foreach ($patients as $id=>$p): ?>
+          <tr>
+            <td><a class="identity" href="?p=patients&id=<?=$id?>"><?=avatar($p['name'],$id)?><?=h($p['name'])?></a></td>
+            <td>#<?=$id?></td><td><?=h($p['phone'])?></td><td><?=h($p['dob'])?></td><td><?=h($p['city'])?></td>
+            <td><a href="?p=patients&id=<?=$id?>">Open <?=icon('arrow')?></a></td>
+          </tr>
+        <?php endforeach ?>
+      </tbody>
+    </table>
+  </div>
+  <p class="no-results" <?=$patients?'hidden':''?>><?=$patients?'No matching patients.':'Add your first patient to start booking.'?></p>
+</section>
+<?php endif ?>

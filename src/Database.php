@@ -10,7 +10,9 @@ final class Database
         $host = getenv('DB_HOST') ?: '127.0.0.1';
         $port = (int)(getenv('DB_PORT') ?: 3306);
         $name = getenv("DB_NAME") ?: "denta";
-        if (!preg_match("/^[a-zA-Z0-9_]+$/D", $name)) throw new InvalidArgumentException("Invalid database name");
+        if (!preg_match("/^[a-zA-Z0-9_]+$/D", $name)) {
+            throw new InvalidArgumentException("Invalid database name");
+        }
         $this->db = new PDO("mysql:host=$host;port=$port;dbname=$name;charset=utf8mb4",
             getenv('DB_USER') ?: 'denta', getenv('DB_PASSWORD') ?: '', [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
@@ -27,12 +29,18 @@ final class Database
         return $stmt;
     }
 
-    public function transaction(callable $work): void
+    public function insertId(): int
+    {
+        return (int) $this->db->lastInsertId();
+    }
+
+    public function transaction(callable $work): mixed
     {
         $this->db->beginTransaction();
         try {
-            $work();
+            $result = $work();
             $this->db->commit();
+            return $result;
         } catch (Throwable $e) {
             $this->db->rollBack();
             throw $e;

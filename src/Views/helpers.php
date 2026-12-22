@@ -1,0 +1,72 @@
+<?php
+declare(strict_types=1);
+
+function h(mixed $value): string
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function money(float|string $value): string
+{
+    return number_format((float) $value) . ' AFN';
+}
+
+function action(string $name, int $id = 0): void
+{
+    echo '<input type="hidden" name="token" value="' . h($_SESSION['token']) . '">';
+    echo '<input type="hidden" name="action" value="' . h($name) . '">';
+    echo '<input type="hidden" name="id" value="' . $id . '">';
+}
+
+function avatar(string $name, int $id): string
+{
+    $initials = '';
+    foreach (array_slice(explode(' ', $name),0,2) as $word) {
+        if (preg_match('/^./u', $word, $match)) {
+            $initials .= $match[0];
+        }
+    }
+    return '<span class="avatar color-' . ($id % 5) . '" aria-hidden="true">' . h(strtoupper($initials)) . '</span>';
+}
+
+function brand(): string
+{
+    return '<div class="brand"><span>' . icon('tooth') . '</span>Denta<b>MIS</b></div>';
+}
+
+function icon(string $name): string
+{
+    static $paths = [
+        'tooth'=>'M12 4C6 0 1 4 4 12c1 3 1 9 4 9 2 0 1-8 4-8s2 8 4 8c3 0 3-6 4-9C23 4 18 0 12 4Zm0 0 2 1',
+        'home'=>'M3 4h7v7H3z M14 4h7v4h-7z M3 15h7v6H3z M14 12h7v9h-7z',
+        'schedule'=>'M3 7q0-2 2-2h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2z M7 3v4m10-4v4M3 10h18M7 14h2m3 0h1m3 0h1M7 17h2m3 0h1',
+        'patients'=>'M2 20v-2a5 5 0 015-5h4a5 5 0 015 5v2M13 7a4 4 0 11-8 0 4 4 0 018 0M17 4q5 3 0 6m1 3q4 1 4 6',
+        'admission'=>'M2 20v-2a5 5 0 015-5h4a5 5 0 015 5v2M13 7a4 4 0 11-8 0 4 4 0 018 0M19 8v6m-3-3h6',
+        'billing'=>'M5 2h14v20l-3-2-4 2-4-2-3 2zM9 7h6M9 11h6M9 15h3',
+        'clinic'=>'M4 21V4h16v17M2 21h20M12 7v6m-3-3h6m-5 11v-5h4v5',
+        'user'=>'M4 21v-1a7 6 0 017-6h2a7 6 0 017 6v1M16 7a4 4 0 11-8 0 4 4 0 018 0',
+        'logout'=>'M10 4H4v16h6m6-13 5 5-5 5m5-5H9',
+        'panel'=>'M3 4h18v16H3z M9 4v16',
+        'search'=>'M17 10a7 7 0 11-14 0 7 7 0 0114 0m-2 5 6 6',
+        'clock'=>'M21 12a9 9 0 11-18 0 9 9 0 0118 0M12 7v5l3 2',
+        'arrow'=>'M9 6l6 6-6 6',
+        'back'=>'M15 6l-6 6 6 6',
+        'check'=>'M4 12l5 5 11-11',
+        'plus'=>'M5 12h14M12 5v14',
+        'minus'=>'M5 12h14',
+        'close'=>'M6 6l12 12M6 18 18 6',
+        'reset'=>'M4 5v6h6M4 11a8 8 0 11 2 7',
+        'expand'=>'M3 9V3h6M15 3h6v6M3 15v6h6m6 0h6v-6',
+        'cube'=>'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',
+        'grid'=>'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+        'rotate'=>'M5 17C-4 14 3 8 12 8s16 6 6 9m0-3-1 4 4 1M12 4v16',
+        'note'=>'M9 5H5v16h14V5h-4M9 3h6v4H9zM9 12h6m-6 4h4',
+        'wallet'=>'M20 8H5a2 2 0 010-4h13v4M3 6v12q0 2 2 2h15V8m0 4h-5v4h5',
+        'pin'=>'M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 0114 0M14 10a2 2 0 11-4 0 2 2 0 014 0',
+        'phone'=>'M6 3h3l2 5-3 2q2 4 6 6l2-3 5 2v3c0 7-18-1-18-12q0-3 3-3',
+        'edit'=>'M4 16 16 4q2-2 4 0t0 4L8 20l-5 1zM14 6l4 4',
+        'save'=>'M4 3h12l5 5v13H4zM8 3v6h8V3M8 21v-7h9v7',
+        'lock'=>'M5 10h14v11H5zM8 10V7a4 4 0 018 0v3m-4 4v3',
+    ];
+    return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="' . $paths[$name] . '"/></svg>';
+}

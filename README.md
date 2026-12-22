@@ -1,4 +1,4 @@
-# Denta MIS v1
+# Denta MIS
 
 A single-clinic dental management application for Afghanistan. PHP classes use PDO with the MySQL-compatible MariaDB server bundled with XAMPP. HTML, CSS and JavaScript run locally without a frontend build. The interface is English and supports Unicode names and notes. Times use Asia/Kabul. Fees use whole Afghanis (AFN).
 
@@ -18,11 +18,22 @@ XAMPP PHP serves the public directory on the first free local port from 8080 thr
 
 By default the database starts with 12 fictional Afghan patients, 3 dentists, 6 example services, 44 appointments, 33 completed visits and 33 sample payments. Do not contact the sample numbers. For an empty clinic, run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start.ps1 -EmptyClinic` in the project folder on the very first run. This retains the service catalog.
 
+## Patient admission
+
+Select **Patient admission** in the sidebar or **Add patient** on Overview. Record patient information and the reason for the visit. The chart is optional for general visits.
+
+- Select teeth directly on the model or by their FDI numbers. Blue indicates a tooth marked for review. R and L refer to the patient’s right and left.
+- Switch between **Permanent** (32 teeth) and **Primary** (20 teeth). Both sets of selections are retained for mixed dentition. Use the number grid for keyboard entry.
+- Drag to turn the arches, expand for a larger view, or zoom and drag to pan. Restore labels resets the viewing angle. Click a selected tooth again or remove its chip to deselect it.
+- Save and reopen the patient to review or change the chart. At visit completion, **Use marked teeth** copies the current selection into an editable list. Confirm only the treated teeth. Changes to the admission chart do not rewrite completed treatments.
+
+The 3D model is a general illustration for selection. It does not represent a scan of the patient or provide a diagnosis. Rendering is local and uses no external services.
+
 ## Try the workflow
 
 1. Open **Clinic setup** to add dentists and services. Select **Add patient** to register a patient with a mobile number starting with 07 or +937.
 2. Search the patient directory, open a patient, and book a 30-minute appointment. You can enter a past visit. The schedule prevents overlapping slots for either the patient or dentist.
-3. In **Appointments**, choose the date and select **Manage**. Cancel to free a slot, or complete a visit after its start time. Record notes, the optional two-digit FDI tooth number and the agreed fee.
+3. In **Appointments**, choose the date and select **Manage**. Cancel to free a slot, or complete a visit after its start time. Record notes, optional comma-separated FDI tooth numbers and the agreed fee.
 4. Open **Billing** to record partial or full payments and print invoices. Payment entries document funds collected outside the application. The patient profile shows visit history and payment details.
 
 ## Database relationships
@@ -38,11 +49,24 @@ erDiagram
   treatments ||--o{ payments : receives
   users ||--o{ treatments : records
   users ||--o{ payments : collects
+  patients ||--o| patient_intakes : describes
+  users ||--o{ patient_intakes : updates
+  patient_intakes ||--o{ intake_teeth : flags
+  treatments ||--o{ treatment_teeth : records
 ```
 
 Each completed visit has one treatment, which also serves as its invoice. Its fee is stored independently of the catalog. The remaining balance is computed from payments. Completion and payment recording use database transactions. Cancelled visits remain in the history.
 
+## Architecture and upgrades
+
+- The front controller in `public/index.php` loads the request handler in `src/Application.php`. PHP views are grouped by screen in `src/Views`.
+- `PatientRecords`, `Appointments` and `Billing` own their database transactions. `ToothSelection` validates FDI codes for admissions and treatments.
+- `public/js/anatomy.js` builds the meshes. `renderer.js` handles projection, shading and surface picking. `chart.js` manages form and interaction state.
+- Start through DentaMIS.cmd after updating. The setup script adds the chart tables with CREATE TABLE IF NOT EXISTS. Earlier single-tooth treatment records remain readable. Back up the database before upgrading.
+
 ## Integration checks
+
+Run `node tests/chart.mjs` with Node 22.7+ to test rendering and surface selection at three sizes. Node is only needed for this test.
 
 On a separate test machine with PHP 8.4 and pdo_mysql, provision a disposable MySQL database named denta. Set DB_HOST, DB_PORT, DB_USER, DB_PASSWORD and ADMIN_PASSWORD for the test instance. Run `php database/setup.php` with demo data enabled. Then set DENTA_TEST=yes and run `php tests/integration.php` once. The test writes records.
 
