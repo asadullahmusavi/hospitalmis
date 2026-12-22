@@ -45,12 +45,19 @@ final class Application
         if (!$access->allowsAction($task) || !$this->clinic->assigned($access,$task,new Input($_POST))) {
             Access::deny();
         }
+        if ($task==='studio-plan' && $page==='studio' && $id) {
+            $item=$this->clinic->studio->assign($id,$_POST,$_SESSION['user']);
+            $this->redirect('/?p=patients&id='.$id.'&tab=history','Procedure #'.$item.' saved to the treatment plan.');
+        }
         $result=(new Operations($this->clinic))->handle($task,$_POST,$_SESSION['user']);
         if ($result) $this->redirect(...$result);
         $result=(new WorkforceActions($this->clinic))->handle($access,$task,$_POST,$_FILES);
         if ($result) $this->redirect(...$result);
         if ($task === 'patient' && $page === 'admission') {
             $patient = $this->clinic->patients->save($_POST, $_SESSION['user'], $id, $access->can('care'));
+            if (isset($_POST['open_studio']) && $access->can('care')) {
+                $this->redirect('/?p=studio&id='.$patient,'Admission saved. Choose the teeth for this procedure.');
+            }
             $this->redirect('/?p=patients&id=' . $patient, $id ? 'Patient updated.' : 'Patient admitted.');
         }
         $result = (new RecordActions($this->clinic))->handle(
@@ -71,11 +78,12 @@ final class Application
         $_SESSION['token'] ??= bin2hex(random_bytes(32));
         $pages = self::PAGES;
         $page = isset($pages[$_GET['p'] ?? '']) ? $_GET['p'] : 'home';
-        $pid = in_array($page, ['patients','admission']) ? (int) ($_GET['id'] ?? 0) : 0;
+        $pid = in_array($page, ['patients','admission','studio']) ? (int) ($_GET['id'] ?? 0) : 0;
         $access = isset($_SESSION['user'],$_SESSION['session_key'])
             ? $this->clinic->staff->identity($_SESSION['user'],$_SESSION['session_key']) : null;
         if (!$access) unset($_SESSION['user'],$_SESSION['session_key']);
         if ($access && !$access->page($page)) Access::deny();
+        if ($access && $page==='studio' && $pid && !$access->can('care')) Access::deny();
         $today = date('Y-m-d');
         $day = Input::validDate($_GET['day'] ?? '') ? $_GET['day'] : $today;
         $error = $task = '';
@@ -92,6 +100,7 @@ final class Application
                 $error = $e->getCode() === '23000'
                     ? match($task) {
                         'purchase'=>'Check the supplier invoice reference and batch numbers for duplicates.',
+                        'studio-plan'=>'This entry is already saved or unavailable. Check patient history before trying again.',
                         'supplier'=>'A supplier already uses this name.',
                         'settle','refund'=>'This transaction was already recorded. Review the ledger.',
                         default=>'Check for a booking conflict or duplicate record.'
@@ -224,6 +233,9 @@ final class Application
             } elseif ($tab === 'xrays') {
                 $images = $clinic->images->history($pid);
             }
+        }
+        if ($pid && $access->can('care') && in_array($page,['patients','studio'],true)) {
+            $timeline=$clinic->studio->history($pid);
         }
         $title = $pid ? ($page === 'admission' ? 'Edit patient' : $person['name']) : $pages[$page];
         $dentists = $clinic->dentists();

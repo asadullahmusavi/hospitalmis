@@ -5,6 +5,7 @@ final class Clinic
 {
     public readonly Purchasing $purchasing;
     public readonly Returns $returns;
+    public readonly StudioPlan $studio;
     public readonly Dashboard $dashboard;
     public readonly Payroll $payroll;
     public readonly Inventory $inventory;
@@ -25,6 +26,7 @@ final class Clinic
     {
         $this->purchasing=new Purchasing($db);
         $this->returns=new Returns($db);
+        $this->studio=new StudioPlan($db);
         $this->dashboard=new Dashboard($db);
         $this->payroll=new Payroll($db);
         $this->inventory=new Inventory($db);

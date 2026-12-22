@@ -98,6 +98,9 @@ $groups=[
   <div class="jump-list"></div>
   <small>↑ ↓ Navigate &nbsp; · &nbsp; Enter Open &nbsp; · &nbsp; Esc Close</small>
 </dialog>
+<?php if ($page==='studio' || ($page==='patients' && $pid && $access->can('care') && in_array($tab,['overview','history'],true))) {
+    require __DIR__.'/partials/print-record.php';
+} ?>
 <dialog id="password">
   <h2><?=icon('key')?> Change password</h2>
   <form class="stack" method="post"><?php action('password') ?>

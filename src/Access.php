@@ -44,7 +44,7 @@ final class Access
         'terms'=>'payroll','payroll-pay'=>'payroll','item'=>'inventory','receive'=>'inventory',
         'issue'=>'inventory','sale'=>'pos','samples'=>'clinic',
         'patient'=>'intake','book'=>'schedule','reschedule'=>'schedule','cancel'=>'schedule','arrive'=>'schedule',
-        'seat'=>'care','complete'=>'care','plan'=>'care','withdraw'=>'care',
+        'seat'=>'care','complete'=>'care','studio-plan'=>'care','plan'=>'care','withdraw'=>'care',
         'prescribe'=>'rx','void-rx'=>'rx','upload'=>'xrays','archive'=>'xrays','restore'=>'xrays',
         'dentist'=>'clinic','service'=>'clinic','pay'=>'billing','expense'=>'expenses','void-expense'=>'expenses',
         'staff-save'=>'staff','permissions'=>'staff','password'=>'self','punch-in'=>'self','punch-out'=>'self',

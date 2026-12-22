@@ -111,13 +111,14 @@ final class Appointments
         $sql = "SELECT a.*, p.name patient, p.phone, p.allergies, d.name dentist, s.name service, s.price,
                 t.id bill, COALESCE(tt.codes,t.tooth) tooth, t.notes, t.fee, COALESCE(b.paid,0) paid,
                 it.codes intake, i.concern, f.arrived_at, f.seated_at, c.estimate,
-                c.notes plan_notes, c.id plan_id,
+                e.model planned_model, c.notes plan_notes, c.id plan_id,
                 (SELECT GROUP_CONCAT(tooth ORDER BY tooth SEPARATOR ', ') FROM care_teeth
                  WHERE item_id=c.id) planned_teeth
             FROM appointments a JOIN patients p ON p.id=a.patient_id
             JOIN dentists d ON d.id=a.dentist_id JOIN services s ON s.id=a.service_id
             LEFT JOIN visit_flow f ON f.appointment_id=a.id
             LEFT JOIN care_items c ON c.appointment_id=a.id
+            LEFT JOIN studio_entries e ON e.item_id=c.id
             LEFT JOIN patient_intakes i ON i.patient_id=p.id
             LEFT JOIN (SELECT patient_id, GROUP_CONCAT(tooth ORDER BY tooth SEPARATOR ', ') codes
                        FROM intake_teeth GROUP BY patient_id) it ON it.patient_id=p.id

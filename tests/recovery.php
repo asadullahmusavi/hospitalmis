@@ -41,7 +41,7 @@ try {
     $db->query('DROP TRIGGER block_import');
 }
 $safety=$restore->recover($file,$pass,'test');
-foreach (['patients','appointments','attendance','payments','role_permissions','expenses','prescriptions','payroll_terms','payslips','stock_items','stock_lots','sales','stock_moves','pay_rules','suppliers','purchases','purchase_lines','supplier_payments','pos_returns'] as $table) {
+foreach (['patients','appointments','attendance','payments','role_permissions','expenses','prescriptions','payroll_terms','payslips','stock_items','stock_lots','sales','stock_moves','pay_rules','suppliers','purchases','purchase_lines','supplier_payments','pos_returns','studio_entries'] as $table) {
     $sql="SELECT COUNT(*) FROM $table";
     expect($db->query($sql)->fetchColumn()===$source->query($sql)->fetchColumn());
 }

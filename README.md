@@ -192,6 +192,21 @@ The interface runs locally in English. The rotating molar appears once per brows
 
 Open **3D dental studio** in the sidebar. Choose Dental implant, Tooth extraction, Orthodontics or Maxillofacial surgery. Select a component to highlight it, drag or use arrow keys to rotate, and use the position slider or Play motion to review the animation. The top, front and side buttons switch viewpoints. Reset restores the initial camera and position.
 
-All models are original procedural illustrations, including the opening tooth. They are independent of patient records. They are unsuitable for diagnosis, measurement, outcome prediction or surgical planning. The admission chart remains available for individual FDI tooth selection.
+### Plan a procedure
+
+Back up the clinic before upgrading. The launcher adds the studio table on startup. Staff with patient care permission can open a chart from **Save & plan in 3D** during admission, **Plan in 3D** on a patient record or the studio patient selector.
+
+1. Review the admission findings and select only the sites for this procedure. Use the permanent or primary chart, or select permanent teeth on the jaw illustration. Removing a selection leaves the admission findings intact.
+2. Choose a procedure. Check the booking service and total AFN estimate. The studio preselects a matching catalog name when available. For other services, choose the appropriate booking manually or have an administrator add a service under Clinic setup.
+3. Set the follow-up date, add notes and save. Each save creates a plan item covering the selected teeth. Book from the treatment plan. Completing the visit records the actual treatment and fee.
+4. Open a procedure from history to review the original selection. Saving again creates a new item. Withdrawn items remain in history.
+
+The illustrations use generic geometry. Only the procedure and tooth selection are patient-linked. The geometry is unsuitable for diagnosis, measurement, outcome prediction or surgical guidance.
+
+### Print and finance
+
+Use **Print model** for the current view and selection, **Print plan** for non-withdrawn items and the open estimate, or **Print history** for the complete record including withdrawn items and visits. Use A4 portrait and disable browser headers and footers. Page counters depend on browser support.
+
+**Financial reports** compares the selected range to the preceding period of equal length. Switch between Overview, Balances, Retail margin and Daily ledger. Print report includes all sections. Cash flow follows payment dates. Unpaid treatment balances use visit dates and payments received by the selected end date. Supplier balances use the invoice due date. Retail margin excludes operating expenses.
 
 Run `node tests/chart.mjs` for chart picking, mesh bounds, animation state and camera tests.

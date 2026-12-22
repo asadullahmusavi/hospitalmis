@@ -90,7 +90,7 @@ export class DentalRenderer {
     for (let i = 0; i < v.length; i += 7) {
       const x = v[i],
         y = v[i + 1] - center,
-        z = v[i + 2]
+        z = v[i + 2] + (mesh.shift || 0)
       const d = z * cp - y * sp
       p[i] = this.originX + scale * (x * cy + d * sy)
       p[i + 1] = this.originY + scale * sign * (y * cp + z * sp - offset)
@@ -167,13 +167,14 @@ export class DentalRenderer {
     this.originX = this.width / 2
     this.originY = this.height / 2
     this.depth.fill(-Infinity)
+    this.ids.fill(0)
     const scale = min(this.width, this.height) * view.zoom / span
     for (const mesh of meshes) {
-      const part = view.part && mesh.part === view.part ? { ...mesh, id: 9 } : mesh
+      const part = !mesh.tooth && view.part && mesh.part === view.part ? { ...mesh, id: 9 } : mesh
       this.draw(part, scale, 1, 0, 0, view.pitch, view.yaw, moving)
     }
     if (!moving) this.occlusion(scale * 0.24)
-    this.paint(new Set(), 0, {}, true)
+    this.paint(view.selected || new Set(), 0, {}, true)
   }
 
   paint(selection, hover, findings = {}, scene = false) {
@@ -192,9 +193,10 @@ export class DentalRenderer {
       palette[2] = [237,208,168] // root
       palette[3] = [155,186,211] // titanium
       palette[4] = [242,146,149] // tissue
-      palette[5] = [249,219,177] // jaw
+      palette[5] = [240,220,191] // jaw
       palette[6] = [61,203,200] // appliance
       palette[7] = [61,74,103] // recess
+      for (let id=11; id<=48; id++) palette[id] = selection.has(id) ? [69,205,245] : [255,252,243]
       palette[9] = [58,225,255] // selected component
       palette[8] = [244,177,76] // fixation
     }

@@ -1,4 +1,5 @@
 import './js/dashboard.js'
+import './js/documents.js'
 import './js/startup.js'
 import { setupPurchasing } from './js/purchasing.js'
 import { operations } from './js/operations.js'

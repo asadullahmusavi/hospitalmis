@@ -50,7 +50,28 @@ final class FinancialReport
         $totals['net'] = $totals['received'] - $totals['spent'];
         $retail=$this->retail($period);
         $aging=$this->payables($period->end);
-        return compact('totals', 'groups', 'daily','retail','aging');
+        $receivables=$this->receivables($period->bounds()[1]);
+        return compact('totals', 'groups', 'daily','retail','aging','receivables');
+    }
+
+    // Treatment fees follow visit dates. Exclude cash collected after the cutoff.
+    private function receivables(string $until): array
+    {
+        $rows=$this->db->query('SELECT DATEDIFF(?,a.starts_at)-1 age_days,
+            t.fee-COALESCE(x.collected,0) outstanding FROM treatments t
+            JOIN appointments a ON a.id=t.appointment_id
+            LEFT JOIN (SELECT treatment_id,SUM(amount) collected FROM payments WHERE paid_at<?
+              GROUP BY treatment_id) x ON x.treatment_id=t.id
+            WHERE a.starts_at<? AND t.fee>COALESCE(x.collected,0)',[$until,$until,$until]);
+        $balances=['0–30 days'=>0,'31–60 days'=>0,'61–90 days'=>0,'91+ days'=>0];
+        foreach ($rows as $row) {
+            $age=(int)$row['age_days'];
+            $key=match(true) {
+                $age<=30=>'0–30 days', $age<=60=>'31–60 days', $age<=90=>'61–90 days', default=>'91+ days'
+            };
+            $balances[$key]+=(int)$row['outstanding'];
+        }
+        return $balances;
     }
 
     /** Reconstruct balances at the end of the selected day, ignoring later installments. */
@@ -137,6 +158,10 @@ final class FinancialReport
         }
         fputcsv($out,['Supplier balances as of '.$period->end,'Outstanding AFN'],',','"','');
         foreach ($summary['aging'] as $bucket=>$balance) {
+            fputcsv($out,[$bucket,$balance],',','"','');
+        }
+        fputcsv($out,['Unpaid treatment fees by visit age as of '.$period->end,'Outstanding AFN'],',','"','');
+        foreach ($summary['receivables'] as $bucket=>$balance) {
             fputcsv($out,[$bucket,$balance],',','"','');
         }
         fclose($out);

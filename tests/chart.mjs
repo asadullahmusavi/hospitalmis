@@ -48,6 +48,7 @@ for (const mode of Object.keys(spans)) {
   const scene = new DentalRenderer({clientWidth:320,clientHeight:380,getContext:()=>context})
   for (const progress of [0,0.5,1]) {
     const meshes = buildModel(mode,progress)
+    if (mode === 'jaw') assert.equal(new Set(meshes.map(m => m.tooth).filter(Boolean)).size,32)
     if (mode !== 'tooth') {
       for (const part of [1,2,3]) assert.ok(meshes.some(m => m.part === part), mode)
     }
@@ -58,6 +59,7 @@ for (const mode of Object.keys(spans)) {
     }
     for (const yaw of [0,1.45]) {
       scene.scene(meshes,{zoom:1,pitch:0.25,yaw,part:1},spans[mode],progress===0.5)
+      if (mode === 'jaw') assert.ok(scene.ids.some(id => id >= 11 && id <= 48))
       assert.ok(scene.depth.filter(Number.isFinite).length>1500, mode+' is missing')
     }
   }

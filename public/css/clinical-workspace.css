@@ -1,0 +1,44 @@
+.studio-patient,.procedure-layout,.model-heading,.chronology {margin-bottom:var(--gap)}
+.studio-patient {display:flex;align-items:end;gap:14px;padding:16px var(--pad);flex-wrap:wrap}
+.studio-patient label {width:min(100%,420px)}
+.studio-patient a {padding:9px}
+.procedure-layout {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr);gap:var(--gap)}
+.procedure-layout .stack {padding:var(--pad);gap:15px}
+.procedure-layout .marked {padding:12px 15px;background:var(--surface);border-radius:10px}
+.procedure-layout .marked small {display:block;margin-top:4px}
+.procedure-layout .view-model {display:flex;align-items:center;gap:8px;background:var(--tint);padding:10px 14px;border-radius:9px}
+.procedure-layout .view-model svg:last-child {margin-left:auto}
+.model-heading {padding-top:12px}
+#illustration,#procedure {scroll-margin-top:calc(var(--bar) + 16px)}
+.studio:not([data-model=jaw]) .jaw-hint {display:none}
+.studio .jaw-hint {color:var(--primary);font-weight:600}
+#clinical-sheet {display:none}
+@media(max-width:1090px) {
+  .procedure-layout {grid-template-columns:minmax(0,1fr)}
+}
+@media print {
+  @page {size:A4 portrait;margin:14mm 13mm 17mm;@bottom-right {content:counter(page) " / " counter(pages);font:9pt Arial;color:#40516a}}
+  body.app {background:white!important;color:#172435;font:10pt/1.4 Arial,sans-serif;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  body.printing-document #clinical-sheet {display:block}
+  .paper-title,.paper-id,.paper-sign {display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .paper-title {border-bottom:2px solid #244783;padding:0 0 4mm;margin-bottom:4mm;text-align:right}
+  #clinical-sheet h1 {font-size:18pt}
+  #clinical-sheet h2 {font-size:13pt;margin:6mm 0 3mm;break-after:avoid}
+  #clinical-sheet p {margin:2mm 0}
+  .paper-id {background:#eef3fa;padding:4mm}
+  .paper-id strong {font-size:14pt}
+  .paper-sign {margin:14mm 0 5mm;break-inside:avoid}
+  .paper-sign span {border-top:1px solid #505763;padding-top:2mm;width:36%}
+  #clinical-sheet table {width:100%;min-width:0;border-collapse:collapse}
+  #clinical-sheet :is(th,td) {position:static;background:white;color:#172435;white-space:normal;padding:3mm 2mm;border:1px solid #c7d2e2;vertical-align:top;font-size:9pt}
+  #clinical-sheet th {background:#edf2f8}
+  #clinical-sheet td:nth-child(2) {width:37%}
+  #clinical-sheet td:last-child {text-align:right}
+  #clinical-sheet,.paper-visit {overflow-wrap:anywhere}
+  .paper-visit {padding:3mm 0;border-bottom:1px solid #c7d2e2}
+  #print-model {width:100%;height:125mm;object-fit:contain;background:#162a4f}
+  thead {display:table-header-group}
+  tr,.paper-visit,dialog .line {break-inside:avoid}
+  .app dialog[open] {width:100%;max-width:none;max-height:none;overflow:visible;position:static;border:0;padding:0}
+  .app dialog[open] .brand {margin-bottom:5mm}
+}

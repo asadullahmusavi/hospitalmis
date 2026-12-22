@@ -1,8 +1,34 @@
-import { surface } from './anatomy.js'
+import { surface, buildArch } from './anatomy.js'
 
 const { sin, cos, PI, sqrt, abs, exp } = Math
 const tau = PI * 2
 const power = (v, p) => Math.sign(v) * abs(v) ** p
+
+// Transform the FDI chart meshes into world space. Lower crowns point up,
+// so their winding must be reversed as well as their vertical coordinates.
+const archCache = new Map()
+function dentition(lower) {
+  if (archCache.has(lower)) return archCache.get(lower)
+  const arch = buildArch(false, lower)
+  const meshes = arch.meshes.map(mesh => {
+    const vertices = mesh.vertices.slice()
+    const sign = lower ? -1 : 1
+    for (let i = 0; i < vertices.length; i += 7) {
+      const [x,y,z,nx,ny,nz] = vertices.subarray(i,i+6)
+      vertices[i] = x * 0.19
+      vertices[i+1] = (lower ? 4.18 : 0.05) + sign * z * 0.204
+      vertices[i+2] = 5.44 - y * 0.19 - (lower ? 0.45 : 0)
+      vertices[i+3] = nx
+      vertices[i+4] = sign * nz
+      vertices[i+5] = -ny
+    }
+    return { ...mesh, vertices, tooth:mesh.id, id:mesh.id || 4,
+      faces:lower ? mesh.faces.slice().reverse() : mesh.faces,
+      previewFaces:lower ? mesh.previewFaces.slice().reverse() : mesh.previewFaces }
+  })
+  archCache.set(lower, meshes)
+  return meshes
+}
 
 // Right-handed model coordinates with positive Y down and Z toward the viewer.
 class Model {
@@ -26,11 +52,11 @@ class Model {
   crown(x, y, z, size = 1) {
     this.ring(1, (t, a) => {
       const b = PI * (t - 0.5)
-      const radius = power(cos(b), 0.54) * (1.04 - 0.15 * t)
+      const radius = power(cos(b), 0.52) * (1.06 - 0.22 * t + 0.036*cos(3*a)*sin(PI*t))
       const u = radius * power(cos(a), 0.72), v = radius * power(sin(a), 0.72)
       const cusp = exp(-9 * ((abs(u) - 0.49) ** 2 + (abs(v) - 0.49) ** 2))
-      const groove = exp(-65 * u * u) + exp(-65 * v * v)
-      const relief = t < 0.5 ? (0.15 * groove - 0.42 * cusp) * cos(PI * t) : 0
+      const groove = exp(-94 * (u + 0.07*sin(6*v))**2) + exp(-86 * (v + 0.095*sin(5*u))**2)
+      const relief = t < 0.5 ? (0.18 * groove - (0.46 + u*0.14) * cusp) * cos(PI * t) : 0
       return [x + 2.1 * size * u, y + size * (1.76 * power(sin(b), 0.55) + relief), z + 1.94 * size * v]
     }, 40, 56)
   }
@@ -42,8 +68,8 @@ class Model {
     for (const side of [-1, 1]) {
       this.ring(2, (t, a) => {
         const r = (1 - t) ** 0.55 * (1.04 + 0.14 * sin(PI * t * 2))
-        return [side * (0.78 + 0.71 * sin(2.3 * t)) + r * cos(a),
-          y + 0.8 + 5.9 * t, 0.26 * side * t + 1.41 * r * sin(a)]
+        return [side * (0.78 + 0.71 * sin(2.3 * t)) + 0.31*t*t + r * cos(a),
+          y + 0.8 + (5.9 + 0.33*side) * t, 0.26 * side * t + 1.41 * r * sin(a)]
       }, 32, 32)
     }
   }
@@ -96,58 +122,79 @@ class Model {
   }
 
   jaw(t) {
-    // Two independently positioned arches, a swept mandibular body and paired rami.
-    const forward = 2.5 * t - 2.5
-    for (const side of [-1,1]) {
-      this.part = 0
-      this.oval(5, side * 4.4, -6.1, -1.3, 4.8, 4.2, 5.3)
-      this.oval(5, side * 7.4, -2.9, 0.3, 2.4, 2.3, 3.9)
-      this.oval(7, side * 4.15, -5.9, 3.71, 2.75, 2.28, 0.86)
-      this.ring(5, (u,a) => {
-        const b = tau * u
-        return [side * 4.15 + (2.87 + 0.67 * cos(a)) * cos(b),
-          -5.84 + (2.38 + 0.7 * cos(a)) * sin(b), 4.1 + 0.79 * sin(a)]
-      }, 44, 16)
-      this.part = 1
-      this.oval(5,side * 2.82,-1.85,2.6,2.84,3.26,2.69)
-      this.part = 2
-      this.oval(5,side * 6.8,6.45,-1.5+forward,1.2,1.95,1.72)
-      this.part = 0
-      this.oval(5,side * 7.2,-3.5,-2.3,1.9,1.5,2.9)
-      this.oval(5,side * 5.8,-1.9,1.2,2.05,2.36,2.8)
-      this.oval(5,side * 2.4,-8.45,-1.4,5.29,2.82,5.88)
-      this.part = 2
-      this.ring(5,(u,a) => [side * (7.27 - u * 0.64) + 1.12 * cos(a),
-        -2.8 + 9.28 * u, -4.65 + 3.3 * u + 1.8 * sin(a) + forward], 22, 22)
-      this.oval(5,side * 7.27,-2.8,-4.65 + forward,1.3,1.1,1.92)
-      // Fixation plate on each side with four inset screw heads.
-      this.part = 3
-      this.oval(8,side * 7.58,4.3,-2.5 + forward,0.42,2.06,0.9,0.42)
-      for (const d of [-1.35,-0.45,0.45,1.35]) {
-        this.oval(3,side * 7.95,4.3+d,-2.5+forward,0.18,0.32,0.32)
-      }
-    }
-    this.part = 0
-    this.oval(5,0,-5.7,4,1.26,3,1.5)
-    this.oval(7,0,-3.17,5.04,1.25,1.89,0.69)
-    this.part = 2
-    this.oval(5,0,8.4,4.42+forward,3.3,1.6,2.2)
+    const forward = -1.52 * (1-t)
     for (const lower of [false,true]) {
-      this.part = lower ? 2 : 1
       const shift = lower ? forward : 0
+      this.part = lower ? 2 : 1
+      // Swept alveolar ridges follow the same arch as the teeth.
       this.ring(5,(u,a) => {
-        const angle = (u - 0.5) * 3.21
-        const radius = 6.36 + 1.24 * cos(a)
-        return [radius * sin(angle), (lower ? 6.65 + 1.18 * cos(angle) : 0.03)
-          + (lower ? 1.94 : 1.24) * sin(a), radius * cos(angle) - 1.24 + shift]
-      },64,24)
-      this.part = 0
-      for(let i = -7; i < 7; i++) {
-        const b = (i + 0.5) * 0.221
-        this.oval(1,6.32*sin(b),lower?4.51:2,6.32*cos(b)-1.16+shift,0.71,1.19,0.86,0.52)
-      }
+        const b = (u-0.5)*3.54, front = cos(b)
+        const width = lower ? 5.18 : 5.75
+        const y = lower ? 5.58+0.7*front : -1.48
+        const z = (lower?4.98:5.44) - 9.6*(1-front)
+        const r = 1.14 + 0.16*cos(12*b)
+        return [width*sin(b)+r*cos(a)*sin(b),y+(lower?1.95:1.52)*sin(a),
+          z+shift+r*cos(a)*front]
+      },84,28)
+      for (const mesh of dentition(lower)) this.meshes.push({...mesh,shift})
     }
+    this.part = 2
+    // Chin prominence and asymmetric taper from the mandibular angles to the neck.
+    this.oval(5,0,7.37,4.33+forward,2.85,1.14,1.91,0.84)
+    for (const side of [-1,1]) {
+      this.ring(5,(u,a) => {
+        const bend = sin(PI*u)
+        const flare = 0.82 + 0.38*bend
+        return [side*(6.55-1.36*u+0.27*bend)+flare*cos(a),
+          -3.86+10.92*u,forward-6.55+1.66*u+(1.06+2.18*bend+0.78*u)*sin(a)]
+      },36,28)
+      this.oval(5,side*6.55,-3.92,-6.55+forward,1.31,0.87,1.23)
+      this.oval(5,side*5.44,6.12,-4.87+forward,1.23,1.3,2.08)
+      this.oval(5,side*6.31,-1.35,-3.68+forward,0.87,1.84,0.92)
+      this.part = 3
+      for (const d of [-1.4,-0.48,0.48,1.4]) {
+        const x = side*(7.18-d*0.126), z = -4.7+forward
+        this.oval(3,x,2.9+d,z,0.26,0.57,0.47,0.74)
+        this.oval(8,x+side*0.23,2.9+d,z,0.13,0.27,0.27)
+        this.oval(7,x+side*0.34,2.9+d,z,0.035,0.1,0.1)
+      }
+      this.part = 2
+    }
+    this.part = 1
+    // Midface cross-sections with recessed orbits and malar contours.
+    this.ring(5,(u,a) => {
+      const y = -10.7+9.45*u
+      const cheek = exp(-((u-0.52)**2)/0.02)
+      const w = 7.5+1.47*cheek-1.94*u**3
+      const x = w*cos(a)
+      const front = Math.max(0,sin(a))
+      const orbit = exp(-(((abs(x)-3.89)/2.52)**4+((y+7.31)/1.98)**4))
+      const hollow = exp(-(((abs(x)-3.66)/1.55)**2+((y+3.26)/1.44)**2))
+      const z = -1.65+(6.74+1.14*u)*sin(a)-front*(2.55*orbit+0.92*hollow)
+      return [x,y,z]
+    },72,124)
+    this.part = 0
+    for (const side of [-1,1]) {
+      this.oval(7,side*3.87,-7.21,2.72,2.24,1.62,0.98,0.83)
+      this.ring(5,(u,a) => {
+        const b = tau*u
+        const r = 0.28+0.14*abs(cos(b))
+        return [side*3.92+(2.51+r*cos(a))*power(cos(b),0.83),
+          -7.28+(1.91+r*cos(a))*power(sin(b),0.81)-0.29*side*cos(b),
+          4.49-0.82*side*cos(b)+0.56*sin(a)]
+      },52,18)
+      this.oval(5,side*6.88,-5.28,1.72,1.76,1.28,2.03)
+      this.oval(5,side*7.17,-4.78,-2.72,1.19,0.85,4.54)
+      this.oval(7,side*3.95,-4.24,4.17,0.23,0.17,0.19)
+    }
+    this.oval(5,0,-7.1,5.18,1.11,2.02,1.33)
+    this.ring(7,(u,a) => {
+      const w = (0.64+1.66*u)*sin(PI*u)**0.53
+      return [w*cos(a),-6.81+4.13*u,5.49+0.63*u+0.43*sin(a)]
+    },32,34)
+    this.oval(5,0,-3.56,6.16,0.14,0.71,0.16)
   }
+
 }
 
 export const spans = { tooth: 11.5, implant: 20, extraction: 21, braces: 20, jaw: 28 }

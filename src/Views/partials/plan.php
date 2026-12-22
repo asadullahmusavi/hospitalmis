@@ -6,7 +6,8 @@ $progress = $items ? round(100*$completed/count($items)) : 0;
 <section class="panel plan">
   <div class="panel-head">
     <h2><?=icon('note')?> Treatment plan <span class="counter"><?=count($active)?> open</span></h2>
-    <button class="secondary" data-open="plan"><?=icon('plus')?> Add plan item</button>
+    <div class="actions"><a href="?p=studio&amp;id=<?=$pid?>" class="button"><?=icon('studio')?> Plan in 3D</a>
+    <button class="secondary" data-open="plan"><?=icon('plus')?> Add plan item</button></div>
   </div>
   <?php if ($items): ?>
     <div class="plan-summary">
@@ -18,6 +19,7 @@ $progress = $items ? round(100*$completed/count($items)) : 0;
       <div class="plan-line">
         <div>
           <b><?=h($item['service'])?></b>
+          <?php if ($item['model']): ?><small><a href="?p=studio&amp;id=<?=$pid?>&amp;item=<?=$item['id']?>"><?=h(StudioPlan::MODELS[$item['model']])?> · Open in 3D</a></small><?php endif ?>
           <small><?=$item['teeth'] ? 'FDI '.h($item['teeth']) : 'General visit'?></small>
           <?php if ($item['notes']): ?><p><?=h($item['notes'])?></p><?php endif ?>
         </div>

@@ -81,6 +81,9 @@ export class DentalChart {
         for (const button of palette) button.setAttribute('aria-pressed', button === el)
       }
     }
+    if (root.closest('#procedure')) {
+      root.addEventListener('jaw-pick', e => this.toggle(e.detail))
+    }
     this.bindTools()
     this.bindPointer()
     this.rebuild()
@@ -301,7 +304,7 @@ export class DentalChart {
     chips.replaceChildren()
     for (const id of this.selected) {
       const type = this.findings[id] || 'Review'
-      const chip = button(id + ' · ' + type + ' ×', 'Remove ' + this.label(id), () =>
+      const chip = button((this.root.closest('#procedure') ? 'FDI ' + id : id + ' · ' + type) + ' ×', 'Remove ' + this.label(id), () =>
         this.toggle(id, true),
       )
       chip.dataset.finding = type
@@ -317,6 +320,7 @@ export class DentalChart {
         chips.append(input)
       }
     }
+    this.root.dispatchEvent(new CustomEvent('chart-selection',{detail:new Set(this.selected)}))
     this.root.querySelector('.empty').hidden = this.selected.size > 0
     this.root.querySelector('.counter').textContent = this.selected.size
     this.root.querySelector('[data-tool=clear]').disabled = !this.selected.size

@@ -6,7 +6,7 @@
     <b>Allergies</b> · <?=h($v['allergies'] ?: 'Unknown')?><br>
     <?php if ($v['concern']): ?><b>Reason</b> · <?=h($v['concern'])?><br><?php endif ?>
     <?php if ($v['plan_id']): ?>
-      <b>Plan</b> · <?=h($v['planned_teeth'] ?: 'General visit')?> · <?=money($v['estimate'])?><br>
+      <b>Plan</b> · <?=$v['planned_model']?h(StudioPlan::MODELS[$v['planned_model']]).' · ':''?> <?=h($v['planned_teeth'] ?: 'General visit')?> · <?=money($v['estimate'])?><br>
       <?=h($v['plan_notes'])?><br>
     <?php endif ?>
     <b>Marked for review</b> · <?=h($v['intake'] ?: 'None')?>

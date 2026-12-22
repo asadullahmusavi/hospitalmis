@@ -63,3 +63,10 @@ Implementation is in [Payroll](src/Payroll.php), [Purchasing](src/Purchasing.php
 37. **Component highlighting** associates separate meshes with viewer controls. Selecting a part overrides its material while preserving depth and lighting.
 
 See [Dashboard](src/Dashboard.php), [live refresh](public/js/dashboard.js), [models](public/js/models.js), [studio](public/js/studio.js) and [renderer](public/js/renderer.js).
+
+38. **Arch transformation** maps each tooth into jaw coordinates, reverses lower-arch triangle winding and caches the meshes for subsequent frames.
+39. **Depth-buffer picking** uses the visible tooth ID under the pointer. The renderer clears stale IDs before each frame, including after rotation.
+40. **Transactional deduplication** stores a unique submission key with each studio entry. If the same submission arrives twice, the database rolls back the second plan and its tooth links.
+41. **Receivables aging** subtracts receipts through the report cutoff from each eligible treatment fee, then groups positive balances by days since the visit.
+42. **Cumulative cash flow** accumulates receipts minus outflows from zero and scales the plot using both extrema so negative values stay visible.
+43. **Service shares** sort billed fees by amount and convert successive proportions to non-overlapping arcs. A zero total produces an empty ring.

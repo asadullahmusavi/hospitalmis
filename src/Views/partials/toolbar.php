@@ -2,8 +2,14 @@
   <?php if (in_array($page,['purchases','payroll','inventory','pos','attendance','expenses','billing','schedule'],true)): ?>
     <button type="button" class="secondary" data-print-page><?=icon('print')?> Print</button>
   <?php endif ?>
+  <?php if ($page==='patients' && $pid && $access->can('care') && in_array($tab,['overview','history'],true)): ?>
+    <button class="secondary" data-document><?=icon('print')?> <?=$tab==='history'?'Print history':'Print plan'?></button>
+  <?php endif ?>
   <?php if ($page==='studio'): ?>
-    <a class="button secondary" href="?p=home"><?=icon('home')?> Overview</a>
+    <button class="secondary" data-document><?=icon('print')?> Print model</button>
+    <?php if ($pid): ?><a class="button secondary" href="?p=patients&amp;id=<?=$pid?>">Patient record</a>
+    <a class="button secondary" href="?p=patients&amp;id=<?=$pid?>&amp;tab=history">History</a>
+    <?php else: ?><a class="button secondary" href="?p=home"><?=icon('home')?> Overview</a><?php endif ?>
   <?php elseif ($page==='purchases'): ?>
     <button class="secondary" data-open="supplier0"><?=icon('plus')?> New supplier</button>
     <button data-open="purchase"><?=icon('plus')?> Receive purchase</button>
@@ -12,6 +18,7 @@
   <?php elseif (in_array($page,['payroll','pos','settings'],true)): ?>
   <?php elseif ($page==='admission'): ?>
     <a class="button secondary" href="?p=patients<?=$pid?'&id='.$pid:''?>">Cancel</a>
+    <?php if ($access->can('care')): ?><button class="secondary" form="admission" name="open_studio" value="1"><?=icon('studio')?> Save & plan in 3D</button><?php endif ?>
     <button form="admission"><?=icon('check')?> <?=$pid?'Save changes':'Save patient'?></button>
   <?php elseif ($page==='reports'): ?>
     <a class="button secondary" href="?p=reports&amp;<?=h($period->query())?>&amp;csv=1"><?=icon('download')?> Export CSV</a>

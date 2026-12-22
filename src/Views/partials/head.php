@@ -14,5 +14,7 @@
   <link rel="stylesheet" href="/css/operations.css">
   <link rel="stylesheet" href="/css/enterprise.css">
   <link rel="stylesheet" href="/css/workspace.css">
+  <link rel="stylesheet" href="/css/clinical-workspace.css">
+  <link rel="stylesheet" href="/css/ledger.css">
   <script type="module" src="/app.js"></script>
 </head>

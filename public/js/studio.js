@@ -14,6 +14,52 @@ class Studio {
     this.turn = root.querySelector('#turn-model')
     this.parts = root.querySelectorAll('[data-part]')
     this.reset()
+    const form = document.querySelector('#procedure')
+    if (form) {
+      const chart = form.querySelector('[data-chart]')
+      this.view.selected = new Set([...form.querySelectorAll('[name="teeth[]"]')].map(node => Number(node.value)))
+      chart.addEventListener('chart-selection', e => {
+        this.view.selected = e.detail
+        if (this.mode === 'jaw') this.draw()
+      })
+      let origin
+      canvas.addEventListener('pointerdown', e => { origin = [e.clientX,e.clientY] })
+      canvas.addEventListener('pointerup', e => {
+        if (!origin || this.mode !== 'jaw' || Math.hypot(e.clientX-origin[0],e.clientY-origin[1]) > 4) return
+        const rect = canvas.getBoundingClientRect()
+        const code = this.renderer.pick((e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height)
+        if (code >= 11 && code <= 48) chart.dispatchEvent(new CustomEvent('jaw-pick',{detail:code}))
+      })
+      const models = JSON.parse(root.dataset.models)
+      const { model, service, estimate } = form.elements
+      const matchService = () => {
+        const names = [model.selectedOptions[0].text.toLowerCase()]
+        if (model.value === 'extraction') names.push('extraction')
+        if (model.value === 'implant') names.push('implant')
+        const match = [...service.options].find(option => names.includes(option.text.trim().toLowerCase()))
+        service.value = match?.value || ''
+        estimate.value = match?.dataset.price || ''
+      }
+      if (!service.value && !estimate.value) matchService()
+      model.onchange = () => {
+        matchService()
+        this.stop()
+        this.mode = model.value
+        const [title, from, to, ...parts] = models[this.mode]
+        root.dataset.model = this.mode
+        root.querySelector('.model-tag').textContent = '3D · ' + title
+        root.querySelector('h2').textContent = title
+        canvas.setAttribute('aria-label', 'Interactive ' + title + ' model')
+        this.parts.forEach((item, i) => item.querySelector('b').textContent = parts[i])
+        this.range.parentElement.nextElementSibling.children[0].textContent = from
+        this.range.parentElement.nextElementSibling.children[1].textContent = to
+        this.range.defaultValue = this.mode === 'implant' ? 10 : 55
+        this.previous = null
+        this.reset()
+        this.draw()
+      }
+      service.onchange = () => { estimate.value = service.selectedOptions[0]?.dataset.price || '' }
+    }
     for (const button of this.parts) {
       button.onclick = () => {
         const id = Number(button.dataset.part)
@@ -63,7 +109,7 @@ class Studio {
   }
 
   reset() {
-    this.view = { pitch: this.mode === 'jaw' ? 0.05 : 0.32, yaw: this.mode === 'jaw' ? -0.64 : -0.38, zoom: 1 }
+    this.view = { selected:this.view?.selected, pitch: this.mode === 'jaw' ? 0.05 : 0.32, yaw: this.mode === 'jaw' ? -0.64 : -0.38, zoom: 1 }
     for (const item of this.parts) item.setAttribute('aria-pressed', false)
     this.zoom.value = 100
     this.range.value = this.range.defaultValue

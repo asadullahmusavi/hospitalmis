@@ -24,7 +24,9 @@ if (!$access->can('schedule') && !$access->can('care')) unset($tabs['history']);
     <span><?=h($person['phone'])?></span>
     <?php if ($access->can('care')): ?><span class="allergy">Allergies · <?=h($person['allergies']?:'Unknown')?></span><?php endif ?>
   </div>
-  <?php if ($tab==='rx'): ?>
+  <?php if ($tab==='history' && $access->can('care')): ?>
+    <?php require __DIR__.'/partials/timeline.php' ?>
+  <?php elseif ($tab==='rx'): ?>
     <?php require __DIR__.'/prescriptions.php' ?>
   <?php elseif ($tab==='xrays'): ?>
     <?php require __DIR__.'/xrays.php' ?>

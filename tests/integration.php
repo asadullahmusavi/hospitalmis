@@ -310,3 +310,27 @@ $receipts=$c->dashboard->activity(false);
 check($receipts[$today][0]===(int)$db->query('SELECT COALESCE(SUM(amount),0) FROM payments WHERE DATE(paid_at)=CURDATE()')->fetchColumn());
 check($front->page('studio'));
 echo "Dashboard date boundaries, visit totals and receipt isolation passed.\n";
+
+$case=['model'=>'implant','patient'=>$patientId,'teeth'=>['11','62','11'],'request_key'=>bin2hex(random_bytes(16)),
+    'service'=>'1','due'=>$today,'estimate'=>'1000','notes'=>'Demo studio plan'];
+check(!$front->allowsAction('studio-plan') && $admin->allowsAction('studio-plan'));
+reject(fn()=>$c->studio->assign($patientId,['patient'=>1]+$case,$user));
+reject(fn()=>$c->studio->assign($patientId,['teeth'=>[]]+$case,$user));
+reject(fn()=>$c->studio->assign($patientId,['teeth'=>['19']]+$case,$user));
+reject(fn()=>$c->studio->assign($patientId,['model'=>'bad']+$case,$user));
+$original=$c->patients->find($patientId);
+$planId=$c->studio->assign($patientId,$case,$user);
+$records=$c->studio->history($patientId);
+check((int)$records[0]['id']===$planId && $records[0]['teeth']==='11, 62' && $records[0]['model']==='implant');
+reject(fn()=>$c->studio->assign($patientId,$case,$user));
+check($records===$c->studio->history($patientId) && $original===$c->patients->find($patientId));
+$c->plans->withdraw($patientId,$planId);
+check($c->studio->history($patientId)[0]['status']==='Withdrawn');
+echo "Studio access, patient scope, mixed teeth, duplicate rollback and history passed.\n";
+
+$endDay=$c->reports->summarize(new ReportPeriod('2020-01-05','2020-01-05'));
+$afterDay=$c->reports->summarize(new ReportPeriod('2020-01-06','2020-01-06'));
+check($endDay['receivables']['0–30 days']-$afterDay['receivables']['0–30 days']===1500);
+check(FinanceDashboard::cumulative([['received'=>0,'spent'=>150],['received'=>120,'spent'=>0]])['end']===-30);
+check(FinanceDashboard::share([])['groups']===[]);
+echo "Historical receivables, negative cash trends and empty breakdowns passed.\n";

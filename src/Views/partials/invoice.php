@@ -1,6 +1,7 @@
 <dialog id="bill<?=$bill?>">
+  <?=brand()?>
   <h2><?=$access->can('billing')?'Invoice':'Treatment'?> #<?=$bill?></h2>
-  <p><?=h($v['patient'])?> · <?=h($v['service'])?></p>
+  <p>Patient #<?=$v['patient_id']?> · <?=h($v['patient'])?> · <?=h($v['service'])?></p>
   <small><?=date('j M Y · H:i',strtotime($v['starts_at']))?> · <?=h($v['dentist'])?></small>
   <?php if ($access->can('care')): ?>
   <?php if ($v['tooth']): ?><p>Treated teeth · <?=h($v['tooth'])?></p><?php endif ?>

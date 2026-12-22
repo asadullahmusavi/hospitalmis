@@ -406,3 +406,10 @@ CREATE TABLE IF NOT EXISTS pos_returns (
  FOREIGN KEY(move_id) REFERENCES stock_moves(id),
  FOREIGN KEY(recorded_by) REFERENCES users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS studio_entries (
+ item_id INT PRIMARY KEY,
+ model VARCHAR(16) NOT NULL,
+ request_key CHAR(32) NOT NULL UNIQUE,
+ FOREIGN KEY(item_id) REFERENCES care_items(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
