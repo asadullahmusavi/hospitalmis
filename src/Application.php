@@ -4,7 +4,7 @@ declare(strict_types=1);
 final class Application
 {
     private const PAGES = [
-        'home' => 'Overview', 'patients' => 'Patients', 'admission' => 'Patient admission',
+        'studio'=>'3D dental studio', 'home' => 'Overview', 'patients' => 'Patients', 'admission' => 'Patient admission',
         'schedule' => 'Appointments', 'followups' => 'Follow-ups', 'billing' => 'Billing',
         'purchases'=>'Purchasing','pos'=>'Point of sale','inventory'=>'Inventory','payroll'=>'Payroll','settings'=>'Appearance',
         'expenses' => 'Expenses', 'reports' => 'Financial reports', 'attendance'=>'Attendance',
@@ -63,7 +63,7 @@ final class Application
         if ($task === 'book' || $task === 'reschedule') {
             $this->redirect('/?p=schedule&day=' . urlencode($_POST['day']), $task === 'book' ? 'Appointment booked.' : 'Appointment rescheduled.');
         }
-        $this->redirect('/?' . $_SERVER['QUERY_STRING'], 'Changes saved.');
+        $this->redirect('/?' . ($_SERVER['QUERY_STRING'] ?? 'p=home'), 'Changes saved.');
     }
 
     public function run(): void
@@ -238,12 +238,17 @@ final class Application
         if (($page === 'home' && $access->can('billing')) || $page === 'billing') {
             $stats = $clinic->billing->totals();
         }
-        if ($page === 'home' && $access->can('schedule')) {
-            $week = $clinic->week();
+        if ($page==='home' && (isset($visits) || isset($stats))) {
+            $activity=$clinic->dashboard->activity(isset($visits));
         }
         $dueCount = $access->can('care') ? $clinic->plans->dueCount() : 0;
         if ($page === 'followups' || ($page === 'patients' && $pid && $tab==='overview' && $access->can('care'))) {
             $items = $clinic->plans->items($pid);
+        }
+        if ($page==='home' && isset($_GET['pulse'])) {
+            header('Cache-Control: no-store');
+            require __DIR__.'/Views/partials/pulse.php';
+            return;
         }
         $payments = ($page === 'billing' || ($pid && isset($visits) && $access->can('billing'))) ? $clinic->billing->history($pid) : [];
         $flash = $_SESSION['flash'] ?? '';

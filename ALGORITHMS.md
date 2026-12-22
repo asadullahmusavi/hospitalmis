@@ -50,3 +50,16 @@ See [FinancialReport.php](src/FinancialReport.php), [ReportPeriod.php](src/Repor
 29. **Period comparison** subtracts the immediately preceding equal-length period from each current total, using calendar days in Kabul.
 
 Implementation is in [Payroll](src/Payroll.php), [Purchasing](src/Purchasing.php), [Returns](src/Returns.php) and [FinancialReport](src/FinancialReport.php).
+
+## Dashboard and interactive models
+
+30. **Calendar series completion** builds fourteen Kabul date keys, groups activity in SQL and fills dates without events with zeros. The seven-day change subtracts the total for the prior seven days.
+31. **Queue distribution** classifies appointments by status and arrival or seating timestamps. Cumulative percentages define non-overlapping chart arcs. Cancellations are counted separately. Empty queues use a neutral ring.
+32. **Longest waiting time** finds the maximum elapsed whole minutes among checked-in visits still waiting, clamping negative values at zero.
+33. **Dashboard refresh** schedules a single request at a time, pauses for background tabs and dialogs, cancels timed-out requests and checks the list signature before prompting a reload.
+34. **Parametric surface generation** samples rings around tooth crowns, tapered roots and jaw arcs. The implant thread uses a periodic radial offset whose phase follows both angle and axial position.
+35. **Depth-buffer rendering** projects the rotated mesh, rejects back-facing triangles and interpolates depth and illumination across each visible triangle. The nearest surface wins at each pixel.
+36. **Adaptive resolution** uses fewer triangles and a smaller pixel buffer while dragging or playing. At rest the renderer restores detail and computes local occlusion from neighboring depths.
+37. **Component highlighting** associates separate meshes with viewer controls. Selecting a part overrides its material while preserving depth and lighting.
+
+See [Dashboard](src/Dashboard.php), [live refresh](public/js/dashboard.js), [models](public/js/models.js), [studio](public/js/studio.js) and [renderer](public/js/renderer.js).

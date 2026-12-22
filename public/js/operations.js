@@ -100,11 +100,11 @@ function preferences() {
     apply(theme, spacing, font)
     localStorage.setItem('denta.look', [theme, spacing, font].join('|'))
   }
-  apply(...(localStorage.getItem('denta.look') || 'lagoon|standard|standard').split('|'))
+  apply(...(localStorage.getItem('denta.look') || 'ocean|standard|standard').split('|'))
   if (!density) return
   buttons.forEach((b) => (b.onclick = () => save(b.dataset.palette, density.value, size.value)))
   density.onchange = size.onchange = () => save(root.dataset.theme, density.value, size.value)
-  document.querySelector('#reset-theme').onclick = () => save('lagoon', 'standard', 'standard')
+  document.querySelector('#reset-theme').onclick = () => save('ocean', 'standard', 'standard')
 }
 
 export function operations() {

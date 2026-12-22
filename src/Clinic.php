@@ -5,6 +5,7 @@ final class Clinic
 {
     public readonly Purchasing $purchasing;
     public readonly Returns $returns;
+    public readonly Dashboard $dashboard;
     public readonly Payroll $payroll;
     public readonly Inventory $inventory;
     public readonly Staff $staff;
@@ -24,6 +25,7 @@ final class Clinic
     {
         $this->purchasing=new Purchasing($db);
         $this->returns=new Returns($db);
+        $this->dashboard=new Dashboard($db);
         $this->payroll=new Payroll($db);
         $this->inventory=new Inventory($db);
         $this->staff = new Staff($db);
@@ -87,20 +89,5 @@ final class Clinic
     public function services(): array
     {
         return $this->db->query('SELECT * FROM services ORDER BY name')->fetchAll();
-    }
-
-    public function week(): array
-    {
-        $counts = $this->db->query(
-            "SELECT DATE(starts_at),COUNT(*) FROM appointments
-             WHERE starts_at>=CURDATE()-INTERVAL 6 DAY AND starts_at<CURDATE()+INTERVAL 1 DAY
-             AND status!='Cancelled' GROUP BY DATE(starts_at)"
-        )->fetchAll(PDO::FETCH_KEY_PAIR);
-        $week = [];
-        for ($i = 6; $i >= 0; $i--) {
-            $day = strtotime("-$i days");
-            $week[date('D', $day)] = $counts[date('Y-m-d', $day)] ?? 0;
-        }
-        return $week;
     }
 }

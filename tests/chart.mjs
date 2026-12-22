@@ -42,3 +42,24 @@ for (const primary of [false, true]) {
   }
 }
 console.log('All 52 tooth surfaces and label bounds passed.')
+
+const { buildModel, spans } = await import('../public/js/models.js')
+for (const mode of Object.keys(spans)) {
+  const scene = new DentalRenderer({clientWidth:320,clientHeight:380,getContext:()=>context})
+  for (const progress of [0,0.5,1]) {
+    const meshes = buildModel(mode,progress)
+    if (mode !== 'tooth') {
+      for (const part of [1,2,3]) assert.ok(meshes.some(m => m.part === part), mode)
+    }
+    for (const mesh of meshes) {
+      assert.ok(mesh.vertices.every(Number.isFinite))
+      assert.ok(mesh.faces.every(index=>index < mesh.vertices.length / 7))
+      assert.ok(mesh.previewFaces.every(index=>index < mesh.vertices.length / 7))
+    }
+    for (const yaw of [0,1.45]) {
+      scene.scene(meshes,{zoom:1,pitch:0.25,yaw,part:1},spans[mode],progress===0.5)
+      assert.ok(scene.depth.filter(Number.isFinite).length>1500, mode+' is missing')
+    }
+  }
+}
+console.log('Studio geometry, camera views and animation states passed.')

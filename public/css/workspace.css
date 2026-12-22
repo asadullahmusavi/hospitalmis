@@ -1,0 +1,196 @@
+/* The shell, chart panels and clinical viewer share these palette tokens. */
+:root {
+  --text:#182744; --muted:#586781; --line:#dce3ee; --surface:#f3f6fb;
+  --primary:#3556cc; --tint:#eaf0ff; --dark:#111e38;
+  --rail:#101e39; --blue:var(--primary); --blue-light:var(--tint);
+  --gap:16px; --pad:20px;
+}
+html[data-theme="lagoon"] { --primary:#116d78; --tint:#ddf5f5; }
+html[data-theme="ocean"] { --primary:#3556cc; --tint:#eaf0ff; --surface:#f3f6fb; }
+body.app { --radius:14px; --shadow:0 3px 10px #20335806; }
+.app .topbar {
+  background:white; color:var(--text); border-bottom:1px solid var(--line);
+  padding-left:0; gap:20px;
+}
+.app .product {
+  width:var(--side); height:var(--bar); background:var(--rail); padding-left:12px;
+}
+.app .product .brand span, .login .brand span, .startup .brand span {
+  background:#5070f5; color:white; border-radius:11px;
+}
+.product .brand b, .startup .brand b {color:#95baff}
+.app .topbar :is(.date,time,.account-text small,.lookup > .icon,#full-screen) {color:var(--muted)}
+.app .topbar .lookup input, .app .topbar .jump-open {
+  background:var(--surface); border:1px solid var(--line); color:var(--text);
+}
+.app .topbar .lookup input::placeholder, .app .topbar .lookup kbd { color:var(--muted) }
+.app .topbar kbd { background:white; border:1px solid var(--line) }
+.app .account {border-color:var(--line)}
+.app .account summary .avatar {background:var(--tint); color:var(--primary)}
+.app .topbar :focus-visible {outline-color:#628dff}
+.app #sidebar { background:var(--rail); border:0; color:white; }
+#sidebar :is(.location small,.nav-group small,.nav-filter .icon,.no-results) {color:#a6b8d9}
+#sidebar .location>span { color:#8de8dc; background:#1d3853 }
+#sidebar .nav-filter input {background:#203052; border:1px solid #354568; color:white}
+#sidebar .nav-filter input::placeholder {color:#b4c5df}
+#sidebar nav {scrollbar-color:#344564 transparent}
+#sidebar nav a, #sidebar footer a {color:#d2def4; font-weight:500}
+#sidebar nav a .icon {color:#a7bddf}
+#sidebar nav a:hover, #sidebar footer {background:#1d2d4b; border-color:#344363}
+#sidebar nav a[aria-current] {
+  color:white; background:#3c5ede; box-shadow:0 3px 10px #07133144; font-weight:650;
+}
+#sidebar nav a[aria-current] .icon {color:white}
+#sidebar :focus-visible {outline-color:#aaccff}
+.app .page-title h1 {font-size:clamp(23px,2vw,29px); letter-spacing:-.85px}
+.app .panel, .app .metrics .panel {border-radius:var(--radius); border-color:var(--line); box-shadow:var(--shadow)}
+.app .records thead th {background:#f5f7fc; color:#53637f; letter-spacing:.035em; font-size:12px}
+.app .records tbody tr {transition:background .16s}
+.app .records .scroll {scrollbar-width:thin; scrollbar-color:#b2c0dc transparent}
+.app :is(input:not([type=checkbox],[type=radio]),select,textarea) {border-radius:9px}
+.app dialog {border-radius:18px}
+.app .case-nav a {font-weight:600}
+.app .case-nav a[aria-current] {color:var(--primary); border-color:var(--primary)}
+.app .filters button[aria-pressed=true] {color:var(--primary); background:var(--tint)}
+@media (min-width:901px) { .app:not(.compact) {--side:234px} }
+@media (max-width:900px) {
+  .app .product {width:auto; background:transparent; padding-left:6px; gap:5px}
+  .app .product :is(.brand,.bare,.brand b) {color:var(--text)}
+  .app .topbar {gap:10px}
+}
+.login .showcase,.startup,.viewport {
+  background:radial-gradient(ellipse at 50% 46%,#385181 0,#182b50 48%,#0c1832 92%);
+  color:white;
+}
+.login .showcase {border-radius:24px; margin:14px}
+.login .showcase :is(.model-title,.model-foot) {color:#d4e3ff}
+.login .showcase canvas {filter:drop-shadow(0 22px 18px #08132877)}
+.login .brand b {color:var(--primary)}
+.login .stack {gap:19px}
+.login .stack button {border-radius:10px}
+.startup {
+  position:fixed; inset:0; z-index:999; display:flex; align-items:center; justify-content:center;
+  flex-direction:column; pointer-events:none; animation:reveal 1.9s both;
+}
+.startup .brand {font-size:27px; color:white}
+.startup p {color:#d2e1ff; letter-spacing:.08em; font-size:13px}
+.tooth-halo {position:relative; width:min(39vh,76vw,330px); aspect-ratio:1; margin:24px}
+.tooth-halo:before,.tooth-halo:after {
+  content:""; position:absolute; inset:0; border:1px solid #a3ceff30; border-radius:50%;
+  border-top-color:#81e6ff; animation:orbit 2.2s linear infinite;
+}
+.tooth-halo:after {inset:5%; animation-direction:reverse; border-top-color:#87a5ff}
+.tooth-halo canvas {width:100%;height:100%;filter:drop-shadow(0 16px 18px #091a3d88)}
+.pulse-bars {display:flex; align-items:center; gap:5px; height:42px}
+.pulse-bars i {height:30px; width:5px; border-radius:8px; background:#7ee8ec; animation:pulse .85s ease-in-out calc(var(--n)*-.09s) infinite alternate}
+.page-busy {
+  position:fixed; z-index:999; top:12px; left:50%; transform:translateX(-50%);
+  display:flex; gap:10px; align-items:center; background:var(--rail); padding:10px 20px;
+  color:white; border-radius:24px; box-shadow:0 8px 22px #001b4330;
+}
+.page-busy span,button[aria-busy=true]:after {
+  content:""; display:inline-block; width:16px; height:16px; border:2px solid currentColor;
+  border-right-color:transparent; border-radius:50%; animation:orbit .7s linear infinite;
+}
+@keyframes orbit {to {transform:rotate(360deg)}}
+@keyframes pulse {from {transform:scaleY(.22);opacity:.55} to {transform:scaleY(1);background:#97b2ff}}
+@keyframes reveal {0%,84%{opacity:1}100%{opacity:0}}
+@keyframes rise {from {transform:scaleY(0)} to {transform:scaleY(1)}}
+@keyframes arrive {from {opacity:.3;transform:translateY(4px)} to {opacity:1;transform:none}}
+@keyframes live {50% {box-shadow:0 0 0 5px #159e8022}}
+#pulse .metrics .panel {flex-direction:row-reverse;justify-content:space-between}
+#pulse .metrics span {width:42px;height:42px;flex-shrink:0}
+#pulse .metrics .panel:nth-child(1) span {background:#eef1ff;color:#405cde}
+#pulse .metrics .panel:nth-child(2) span {background:#f2edff;color:#7852cd}
+#pulse .metrics .panel:nth-child(3) span {background:#dff7ef;color:#0a8266}
+#pulse .metrics .panel:nth-child(4) span {background:#fff0e1;color:#b65a16}
+.insights {display:grid; grid-template-columns:1.38fr 1fr; gap:var(--gap); margin-bottom:var(--gap)}
+.insights .panel {display:flex;flex-direction:column;padding:var(--pad);min-width:0}
+.insights .panel:only-child {grid-column:1/-1}
+.insights h2,.studio h2 {font-size:17px;letter-spacing:-.45px}
+.insights .row {gap:6px;flex-wrap:wrap}
+.insights .row a,.sync-line {font-size:12px}
+.switch-days {display:flex;gap:2px;padding:3px;background:var(--surface);border-radius:9px}
+.switch-days a {padding:4px 8px;color:var(--muted);border-radius:6px;font-size:12px}
+.switch-days [aria-current] {color:var(--primary);background:white;box-shadow:0 1px 3px #13285921}
+.graph-key,.sync-line,.mix,.stage-list a {display:flex;align-items:center;gap:12px}
+.graph-key {margin:14px 0 30px;font-size:12px;flex-wrap:wrap}
+.graph-key b {font-size:16px}
+.graph-key small {font-size:12px;margin-right:auto}
+.graph-key span:before,.stage-list span:before,[data-sync]:before {
+  display:inline-block;content:"";width:9px;height:9px;border-radius:50%;background:var(--dot,#5572ef);margin-right:7px
+}
+.graph-key span:last-child:before,[data-sync]:before {background:#139983}
+.histogram {
+  display:flex; min-height:120px; flex:1; margin-bottom:33px; border-bottom:1px solid var(--line);
+  background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 25%);
+}
+.histogram a {flex:1;position:relative;min-width:0;text-align:center}
+.histogram a:hover {background:#6279ff0c}
+.histogram a div {position:absolute;inset:0;display:flex;justify-content:center;gap:3px;align-items:end}
+.histogram i {height:var(--height);width:24%;max-width:20px;border-radius:5px 5px 0 0;background:#5572ef;position:relative;transform-origin:bottom}
+.histogram i+i {background:#139983}
+.histogram b {position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:600 11px/21px 'Segoe UI',sans-serif;color:var(--text)}
+.histogram small {position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);font-size:12px}
+#pulse:not(.refreshed) .histogram i {animation:rise .55s ease-out}
+#pulse:not(.refreshed) .panel,.app dialog[open] {animation:arrive .2s ease-out}
+.sync-line {justify-content:space-between;border-top:1px solid var(--line);padding-top:13px;color:var(--muted);flex-wrap:wrap}
+[data-sync]:before {animation:live 2.4s ease-in-out infinite}
+[data-sync].stale:before {background:#c27614;animation:none}
+.mix {flex:1;justify-content:space-evenly;gap:8%;padding:20px 0}
+.donut {width:47%;max-width:175px;aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--mix));padding:5%}
+.donut div {background:white;border-radius:50%;display:grid;place-content:center;text-align:center;width:100%;height:100%}
+.donut strong {font-size:28px;line-height:1.15}
+.stage-list {flex:1}
+.stage-list a {padding:8px 0;justify-content:space-between;color:var(--text);font-size:13px}
+.stage-list a:hover {color:var(--primary)}
+.app .update-list {margin-bottom:12px;display:block}
+.studio {display:grid;grid-template-columns:minmax(0,1fr) 310px;overflow:hidden}
+.viewport {position:relative;min-width:0;isolation:isolate}
+.viewport:before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(#bedfff0c 1px,transparent 1px),linear-gradient(90deg,#bedfff0c 1px,transparent 1px);
+  background-size:36px 36px;
+}
+.viewport canvas {display:block;width:100%;height:clamp(490px,69vh,780px);touch-action:none;cursor:grab}
+.viewport canvas:active {cursor:grabbing}
+.model-tag {position:absolute;top:19px;left:22px;color:#cee3ff;font-size:13px;pointer-events:none}
+.viewer-tools {
+  position:absolute;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:4px;
+  padding:5px;background:#08162fbb;border:1px solid #89a6d54d;border-radius:12px;
+}
+.viewer-tools button {background:transparent;color:white;border:none;box-shadow:none;padding:8px 13px;min-height:32px}
+.viewer-tools button:hover {background:#3a5083}
+.studio-controls {padding:24px;justify-content:center;min-width:0}
+.studio-controls input[type=range] {accent-color:var(--primary);padding:0;box-shadow:none}
+.parts button {display:flex;justify-content:flex-start;gap:10px;margin:3px 0;padding:6px 8px;font-weight:550;color:var(--text);background:white;box-shadow:none;border:none;width:100%}
+.parts button:hover,.parts button[aria-pressed=true] {color:var(--primary);background:var(--tint)}
+.parts button[aria-pressed=true] span {color:white;background:var(--primary)}
+.parts span {font-size:11px;background:var(--tint);color:var(--primary);padding:4px 7px;border-radius:7px}
+@media(max-width:1110px){
+  .insights {grid-template-columns:1fr}
+  .mix {padding-inline:8%}
+  .studio {grid-template-columns:minmax(0,1fr) 270px}
+}
+@media(max-width:800px){
+  .studio {grid-template-columns:minmax(0,1fr)}
+  .viewport canvas {height:clamp(340px,48vh,480px)}
+  .studio-controls {padding:18px}
+  .histogram b {display:none}
+  .graph-key {gap:8px}
+  .viewer-tools button {padding:6px 10px}
+  #pulse .metrics .panel {gap:5px;padding:12px}
+  #pulse .metrics .panel>span {display:none}
+  .insights .panel {padding:15px}
+  .sync-line {gap:5px}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+@media print {
+  .startup,.page-busy {display:none!important}
+  .app dialog[open] {animation:none}
+}
+.login .startup .brand {margin:0}
+.login .startup .brand b {color:#95baff}
+.login .startup p {color:#d2e1ff}

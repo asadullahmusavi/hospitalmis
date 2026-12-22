@@ -2,7 +2,9 @@
   <?php if (in_array($page,['purchases','payroll','inventory','pos','attendance','expenses','billing','schedule'],true)): ?>
     <button type="button" class="secondary" data-print-page><?=icon('print')?> Print</button>
   <?php endif ?>
-  <?php if ($page==='purchases'): ?>
+  <?php if ($page==='studio'): ?>
+    <a class="button secondary" href="?p=home"><?=icon('home')?> Overview</a>
+  <?php elseif ($page==='purchases'): ?>
     <button class="secondary" data-open="supplier0"><?=icon('plus')?> New supplier</button>
     <button data-open="purchase"><?=icon('plus')?> Receive purchase</button>
   <?php elseif ($page==='inventory'): ?>

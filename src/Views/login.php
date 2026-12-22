@@ -18,4 +18,5 @@
   <canvas></canvas>
   <div class="model-foot"><span>Dental chart</span><span>32 teeth · FDI</span></div>
 </div>
+<?php require __DIR__.'/partials/startup.php' ?>
 </body></html>

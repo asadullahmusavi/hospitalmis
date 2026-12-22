@@ -31,7 +31,7 @@ function path(s, radius) {
 
 // Closed rings with shared normals across the seam. The renderer only needs
 // positions, normals, ambient shading and triangle indices.
-function surface(teeth, id, rings, sides, point) {
+export function surface(teeth, id, rings, sides, point) {
   const vertices = new Float32Array((rings + 1) * sides * 7)
   const faces = [],
     previewFaces = []

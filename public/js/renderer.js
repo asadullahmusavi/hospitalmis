@@ -159,7 +159,24 @@ export class DentalRenderer {
     }
   }
 
-  paint(selection, hover, findings = {}) {
+  scene(meshes, view, span, moving = false) {
+    const w = this.canvas.clientWidth, h = this.canvas.clientHeight
+    if (!w || !h) return
+    const density = min(moving ? 1 : 1.6, (moving ? 660 : 1350) / max(w, h))
+    this.resize(round(w * density), round(h * density))
+    this.originX = this.width / 2
+    this.originY = this.height / 2
+    this.depth.fill(-Infinity)
+    const scale = min(this.width, this.height) * view.zoom / span
+    for (const mesh of meshes) {
+      const part = view.part && mesh.part === view.part ? { ...mesh, id: 9 } : mesh
+      this.draw(part, scale, 1, 0, 0, view.pitch, view.yaw, moving)
+    }
+    if (!moving) this.occlusion(scale * 0.24)
+    this.paint(new Set(), 0, {}, true)
+  }
+
+  paint(selection, hover, findings = {}, scene = false) {
     if (!this.image) return
     const palette = Array.from({ length: 86 }, (_, id) =>
       !id
@@ -170,6 +187,17 @@ export class DentalRenderer {
             ? colors.hover
             : colors.enamel,
     )
+    if (scene) {
+      palette[1] = [255,252,243] // enamel
+      palette[2] = [237,208,168] // root
+      palette[3] = [155,186,211] // titanium
+      palette[4] = [242,146,149] // tissue
+      palette[5] = [249,219,177] // jaw
+      palette[6] = [61,203,200] // appliance
+      palette[7] = [61,74,103] // recess
+      palette[9] = [58,225,255] // selected component
+      palette[8] = [244,177,76] // fixation
+    }
     const pixels = this.image.data
     for (let i = 0; i < this.ids.length; i++) {
       if (this.depth[i] === -Infinity) {

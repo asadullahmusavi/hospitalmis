@@ -1,7 +1,7 @@
 <?php
 require __DIR__.'/partials/head.php';
 $groups=[
-    'Workspace'=>['home','patients','admission','schedule','followups'],
+    'Workspace'=>['home','patients','admission','schedule','followups','studio'],
     'Finance'=>['billing','expenses','reports'],
     'Supplies'=>['inventory','purchases','pos'],
     'Team'=>['attendance','payroll','staff','roles'],
@@ -107,4 +107,5 @@ $groups=[
     <button>Update password</button>
   </form>
 </dialog>
+<?php require __DIR__.'/partials/startup.php' ?>
 </body></html>

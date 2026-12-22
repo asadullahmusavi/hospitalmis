@@ -35,7 +35,7 @@ final class Access
     private const PAGES = [
         'purchases'=>'purchases',
         'inventory'=>'inventory','pos'=>'pos','payroll'=>'payroll','settings'=>'self',
-        'home'=>'self', 'attendance'=>'self', 'patients'=>'directory', 'admission'=>'intake',
+        'studio'=>'self','home'=>'self', 'attendance'=>'self', 'patients'=>'directory', 'admission'=>'intake',
         'schedule'=>'schedule', 'followups'=>'care', 'billing'=>'billing','expenses'=>'expenses',
         'reports'=>'reports','clinic'=>'clinic','staff'=>'staff','roles'=>'staff','backups'=>'backups'
     ];

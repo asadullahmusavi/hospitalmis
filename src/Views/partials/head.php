@@ -13,5 +13,6 @@
   <link rel="stylesheet" href="/css/workforce.css">
   <link rel="stylesheet" href="/css/operations.css">
   <link rel="stylesheet" href="/css/enterprise.css">
+  <link rel="stylesheet" href="/css/workspace.css">
   <script type="module" src="/app.js"></script>
 </head>

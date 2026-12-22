@@ -183,3 +183,15 @@ Press **Alt+J** to find a page by name, then use the arrow keys and Enter. Avail
 - **Financial reports** compares the selected range with the immediately preceding equal number of days. The supplier aging summary shows unpaid balances on the end date. Retail margin includes refunds by refund date, so a period can have negative margin. CSV includes daily cash flow, retail results and supplier aging.
 
 See [Calculation and processing rules](ALGORITHMS.md) for examples and implementation details.
+
+## Overview and 3D dental studio
+
+The interface runs locally in English. The rotating molar appears once per browser tab session. Press a key or click to dismiss it. A slower navigation or form submission shows a loading indicator after 240 milliseconds. The operating system's reduced motion setting skips the opening animation and disables decorative movement. The animated bars on the opening screen are decorative.
+
+**Overview** shows seven or fourteen days of visits for staff with scheduling access. Click a bar to open the day. Blue counts non-cancelled appointments and green counts completed visits. Staff with billing access and no scheduling access see treatment receipts instead. Overview refreshes chart data every 30 seconds while the tab is visible, pausing during modal interactions. A notice lets staff reload changed appointment rows. Open forms stay intact.
+
+Open **3D dental studio** in the sidebar. Choose Dental implant, Tooth extraction, Orthodontics or Maxillofacial surgery. Select a component to highlight it, drag or use arrow keys to rotate, and use the position slider or Play motion to review the animation. The top, front and side buttons switch viewpoints. Reset restores the initial camera and position.
+
+All models are original procedural illustrations, including the opening tooth. They are independent of patient records. They are unsuitable for diagnosis, measurement, outcome prediction or surgical planning. The admission chart remains available for individual FDI tooth selection.
+
+Run `node tests/chart.mjs` for chart picking, mesh bounds, animation state and camera tests.

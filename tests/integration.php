@@ -302,3 +302,11 @@ check($history['aging']['1–30 days']===120 && (int)$history['retail'][0]['marg
 $todayReport=$c->reports->summarize(new ReportPeriod($today,$today));
 check((int)$todayReport['retail'][0]['margin']===-180 && $todayReport['aging']['61+ days']===50);
 echo "Supplier invoice rollback, installments, partial returns, disposal and margin passed.\n";
+
+$activity=$c->dashboard->activity(true);
+check(count($activity)===14 && array_key_last($activity)===date('Y-m-d'));
+foreach ($activity as [$visits,$completed]) check($visits>=$completed && $completed>=0);
+$receipts=$c->dashboard->activity(false);
+check($receipts[$today][0]===(int)$db->query('SELECT COALESCE(SUM(amount),0) FROM payments WHERE DATE(paid_at)=CURDATE()')->fetchColumn());
+check($front->page('studio'));
+echo "Dashboard date boundaries, visit totals and receipt isolation passed.\n";

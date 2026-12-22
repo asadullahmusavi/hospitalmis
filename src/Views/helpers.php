@@ -37,6 +37,7 @@ function brand(): string
 function icon(string $name): string
 {
     static $paths = [
+        'studio'=>'M12 2 2 7v10l10 5 10-5V7zM2 7l10 5 10-5M12 12v10M7 4.5l10 5',
         'purchases'=>'M3 4h12v13H3zM15 8h4l3 5v4h-7M8 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0M21 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
         'payroll'=>'M2 5h20v14H2zM2 9l5-4m10 0 5 4M2 15l5 4m10 0 5-4M15 12a3 3 0 11-6 0 3 3 0 016 0',
         'inventory'=>'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 4l9 5v4',
