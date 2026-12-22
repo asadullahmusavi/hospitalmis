@@ -16,7 +16,7 @@ final class Access
             'rx'=>'View and issue prescriptions',
             'xrays'=>'View, upload and archive X-rays',
         ],
-        'Supplies'=>['inventory'=>'Manage stock and batches','pos'=>'Sell products and review receipts'],
+        'Supplies'=>['purchases'=>'Manage suppliers, purchases and payments','refunds'=>'Refund POS sales','inventory'=>'Manage stock and batches','pos'=>'Sell products and review receipts'],
         'Finance'=>['payroll'=>'Set salary and record payroll',
             'billing'=>'Manage invoices and collect payments',
             'expenses'=>'Record and void expenses',
@@ -27,18 +27,20 @@ final class Access
         ],
     ];
     public const ADMIN_ONLY = ['staff'=>'Staff and permissions','clinic'=>'Clinic setup','backups'=>'Backup and restore'];
-    public const DEPENDS = ['intake'=>'directory','schedule'=>'directory','care'=>'directory','rx'=>'care','xrays'=>'care'];
+    public const DEPENDS = ['refunds'=>'pos','intake'=>'directory','schedule'=>'directory','care'=>'directory','rx'=>'care','xrays'=>'care'];
     public const DEFAULTS = [
         'admin'=>[], 'dentist'=>['directory','intake','schedule','care','rx','xrays'],
         'receptionist'=>['directory','intake','schedule'], 'accountant'=>['billing','expenses','reports','payroll','pos']
     ];
     private const PAGES = [
+        'purchases'=>'purchases',
         'inventory'=>'inventory','pos'=>'pos','payroll'=>'payroll','settings'=>'self',
         'home'=>'self', 'attendance'=>'self', 'patients'=>'directory', 'admission'=>'intake',
         'schedule'=>'schedule', 'followups'=>'care', 'billing'=>'billing','expenses'=>'expenses',
         'reports'=>'reports','clinic'=>'clinic','staff'=>'staff','roles'=>'staff','backups'=>'backups'
     ];
     private const ACTIONS = [
+        'supplier'=>'purchases','purchase'=>'purchases','settle'=>'purchases','refund'=>'refunds',
         'terms'=>'payroll','payroll-pay'=>'payroll','item'=>'inventory','receive'=>'inventory',
         'issue'=>'inventory','sale'=>'pos','samples'=>'clinic',
         'patient'=>'intake','book'=>'schedule','reschedule'=>'schedule','cancel'=>'schedule','arrive'=>'schedule',

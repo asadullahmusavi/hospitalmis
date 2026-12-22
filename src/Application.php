@@ -6,7 +6,7 @@ final class Application
     private const PAGES = [
         'home' => 'Overview', 'patients' => 'Patients', 'admission' => 'Patient admission',
         'schedule' => 'Appointments', 'followups' => 'Follow-ups', 'billing' => 'Billing',
-        'pos'=>'Point of sale','inventory'=>'Inventory','payroll'=>'Payroll','settings'=>'Appearance',
+        'purchases'=>'Purchasing','pos'=>'Point of sale','inventory'=>'Inventory','payroll'=>'Payroll','settings'=>'Appearance',
         'expenses' => 'Expenses', 'reports' => 'Financial reports', 'attendance'=>'Attendance',
         'staff'=>'Staff accounts','roles'=>'Roles & permissions','clinic'=>'Clinic setup','backups'=>'Backup & restore'
     ];
@@ -90,7 +90,12 @@ final class Application
                 $error = $e->getMessage();
             } catch (PDOException $e) {
                 $error = $e->getCode() === '23000'
-                    ? 'Check for a booking conflict or duplicate record.'
+                    ? match($task) {
+                        'purchase'=>'Check the supplier invoice reference and batch numbers for duplicates.',
+                        'supplier'=>'A supplier already uses this name.',
+                        'settle','refund'=>'This transaction was already recorded. Review the ledger.',
+                        default=>'Check for a booking conflict or duplicate record.'
+                    }
                     : 'Unable to save. Check the fields and try again.';
             }
         }
@@ -124,6 +129,14 @@ final class Application
         $me=$access->person;
         $pages=array_filter($pages,[$access,'page'],ARRAY_FILTER_USE_KEY);
         $shift=$clinic->attendance->current($me['user_id']);
+        if ($page==='purchases') {
+            $suppliers=$clinic->purchasing->suppliers();
+            $invoices=$clinic->purchasing->invoices();
+            $installments=$clinic->purchasing->payments();
+            $details=$clinic->purchasing->details();
+            $stock=$clinic->inventory->items();
+            $view=($_GET['view']??'')==='suppliers'?'suppliers':'invoices';
+        }
         if ($page==='payroll') {
             try {
                 $month=Payroll::month((string)($_GET['month']??date('Y-m')));
@@ -135,16 +148,17 @@ final class Application
         }
         if (in_array($page,['inventory','pos'],true)) {
             $stock=$clinic->inventory->items();
-            $view=$_GET['view']??'items';
+            $view=in_array($_GET['view']??'', $page==='pos'?['history','returns']:['history','lots'],true)?$_GET['view']:'items';
             if ($page==='inventory') $lots=$clinic->inventory->lots();
-            if ($view==='history') {
+            if ($view==='history' || $view==='returns') {
                 try {
                     $period=new ReportPeriod((string)($_GET['start']??date('Y-m-01')),(string)($_GET['end']??$today));
                 } catch (DomainException $e) {
                     $period=ReportPeriod::month();
                     $error=$e->getMessage();
                 }
-                $moves=$clinic->inventory->movements($period,$page==='pos');
+                if ($view==='returns') $returns=$clinic->returns->history($period);
+                else $moves=$clinic->inventory->movements($period,$page==='pos');
             }
         }
         if ($page==='attendance') {
@@ -190,6 +204,7 @@ final class Application
                     $clinic->reports->export($period, $summary);
                     return;
                 }
+                $comparison=$clinic->reports->comparison($period);
                 $trend = $clinic->reports->trend($period, $summary['daily']);
             }
         }

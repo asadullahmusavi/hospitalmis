@@ -1,3 +1,4 @@
+import { setupPurchasing } from './js/purchasing.js'
 import { operations } from './js/operations.js'
 import { setupWorkforce } from './js/workforce.js'
 import { setupDesktop } from './js/desktop.js'
@@ -22,6 +23,7 @@ document.querySelectorAll('dialog').forEach((dialog) => {
   dialog.prepend(close)
   document.body.append(dialog)
 })
+setupPurchasing()
 // Restore the failed form without persisting medical data in browser storage.
 const error = document.querySelector('[data-retry]')
 const retryDialog = error && document.getElementById(error.dataset.retry)

@@ -10,6 +10,18 @@ final class Operations
         $input=new Input($data);
         $stock=$this->clinic->inventory;
         switch ($task) {
+            case 'supplier':
+                $this->clinic->purchasing->saveSupplier($input);
+                return ['/?p=purchases&view=suppliers','Supplier saved.'];
+            case 'purchase':
+                $id=$this->clinic->purchasing->receive($input,is_array($data['rows']??null)?$data['rows']:[],$actor);
+                return ['/?p=purchases',"Purchase #$id received into inventory."];
+            case 'settle':
+                $this->clinic->purchasing->settle($input,$actor);
+                return ['/?p=purchases','Supplier payment posted to expenses.'];
+            case 'refund':
+                $id=$this->clinic->returns->refund($input,$actor);
+                return ['/?p=pos&view=returns',"Return #$id recorded."];
             case 'terms':
             case 'payroll-pay':
                 if ($task==='terms') $this->clinic->payroll->configure($input,$actor);

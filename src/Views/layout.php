@@ -3,7 +3,7 @@ require __DIR__.'/partials/head.php';
 $groups=[
     'Workspace'=>['home','patients','admission','schedule','followups'],
     'Finance'=>['billing','expenses','reports'],
-    'Supplies'=>['inventory','pos'],
+    'Supplies'=>['inventory','purchases','pos'],
     'Team'=>['attendance','payroll','staff','roles'],
     'Administration'=>['clinic','backups','settings']
 ];
@@ -26,6 +26,7 @@ $groups=[
       </div>
     </div>
   <?php endif ?>
+  <button type="button" class="jump-open" data-open="jump" aria-keyshortcuts="Alt+j" aria-label="Quick navigation"><?=icon('panel')?> Jump to page <kbd>Alt J</kbd></button>
   <span class="date"><?=icon('schedule')?> <?=date('D, j M Y')?></span>
   <time><?=date('H:i')?></time>
   <button class="bare" id="full-screen" title="Toggle full screen" aria-label="Toggle full screen"><?=icon('fullscreen')?></button>
@@ -91,6 +92,12 @@ $groups=[
     <?php if ($access->can('schedule') && in_array($page,['home','patients','schedule','followups'],true)) require __DIR__.'/partials/booking.php' ?>
   </main>
 </div>
+<dialog id="jump" aria-label="Quick navigation">
+  <h2>Jump to page</h2>
+  <input type="search" placeholder="Search available pages" aria-label="Find a page" autofocus>
+  <div class="jump-list"></div>
+  <small>↑ ↓ Navigate &nbsp; · &nbsp; Enter Open &nbsp; · &nbsp; Esc Close</small>
+</dialog>
 <dialog id="password">
   <h2><?=icon('key')?> Change password</h2>
   <form class="stack" method="post"><?php action('password') ?>

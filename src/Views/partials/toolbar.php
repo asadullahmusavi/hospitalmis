@@ -1,8 +1,11 @@
 <div class="actions">
-  <?php if (in_array($page,['payroll','inventory','pos','attendance','expenses','billing','schedule'],true)): ?>
+  <?php if (in_array($page,['purchases','payroll','inventory','pos','attendance','expenses','billing','schedule'],true)): ?>
     <button type="button" class="secondary" data-print-page><?=icon('print')?> Print</button>
   <?php endif ?>
-  <?php if ($page==='inventory'): ?>
+  <?php if ($page==='purchases'): ?>
+    <button class="secondary" data-open="supplier0"><?=icon('plus')?> New supplier</button>
+    <button data-open="purchase"><?=icon('plus')?> Receive purchase</button>
+  <?php elseif ($page==='inventory'): ?>
     <button data-open="item"><?=icon('plus')?> New item</button>
   <?php elseif (in_array($page,['payroll','pos','settings'],true)): ?>
   <?php elseif ($page==='admission'): ?>

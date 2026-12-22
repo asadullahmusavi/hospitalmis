@@ -5,10 +5,10 @@
 Implemented in [Payroll.php](src/Payroll.php), [Expenses.php](src/Expenses.php) and the [schema](database/schema.sql). Calendar months use Kabul time. Monetary amounts are whole AFN.
 
 1. **Shift aggregation** sums the difference between each completed clock-out and clock-in per employee. Open present shifts block payment.
-2. **Capped proration** computes salary × min(worked seconds, scheduled seconds) / scheduled seconds. The initial target of 176 hours is editable.
+2. **Capped proration** computes salary × min(worked seconds + credited leave seconds, scheduled seconds) / scheduled seconds. The initial target of 176 hours is editable.
 3. **Collection attribution** joins each treatment payment to the visit's dentist, groups by dentist and uses payment time. An unpaid bill earns no commission.
 4. **Fixed-point commission** stores a percentage as hundredths of a percent. Multiply collections by this rate and divide by 10,000. Salary and commission independently round half up by adding half the divisor before integer division.
-5. **Net pay** adds earned salary, commission and bonus, then subtracts deductions. Zero or negative balances require review.
+5. **Net pay** adds earned salary, overtime, commission and bonus, then subtracts deductions. Zero or negative balances require review.
 6. **Payment validation** locks the employee and recalculates the month. A changed total, incomplete month or prior payslip prevents payment. A unique dentist and month pair prevents assigning the same monthly collections twice.
 7. **Atomic posting** saves the expense and payslip in one transaction. Reprints use saved earnings, hours and collections even after attendance changes.
 
@@ -34,5 +34,19 @@ See [FinancialReport.php](src/FinancialReport.php), [ReportPeriod.php](src/Repor
 
 17. **Half-open date ranges** include the first day and stop at midnight after the final day. Editing a crossed date moves the opposite bound to the chosen day.
 18. **Receipt grouping** collects batch movements by sale ID. Filtering sums visible sale amounts once per receipt, even if one product came from several lots.
-19. **Cash-flow aggregation** groups treatment payments, POS receipts and non-voided expenses by event date. Net cash flow equals both receipt streams minus spending. Treatment fees are reported separately by service date.
+19. **Cash-flow aggregation** groups treatment payments, POS receipts and non-voided expenses by event date. Net cash flow equals both receipt streams minus spending and POS refunds. Treatment fees are reported separately by service date.
 20. **Trend bucketing** aggregates daily amounts into at most twelve time buckets for charting while preserving period totals.
+
+## Leave, overtime and supplier balances
+
+21. **Leave credit** uses the smaller of recorded leave days and the monthly allowance, scaled by hours per day. Credit cannot exceed the gap to scheduled hours.
+22. **Shortfall deduction** is the salary less the rounded earned base. This shows exactly how much was withheld without charging absences twice.
+23. **Overtime** multiplies actual seconds above target by salary and the configured percentage, then divides by target seconds × 100 with half-up rounding. A 1,600 AFN salary, 16-hour target and 20 hours worked at 150% yield 600 AFN overtime.
+24. **Invoice matching** verifies the sum of quantity × cost against the reviewed total and commits the invoice, lots and movement rows atomically.
+25. **Installment reconciliation** locks the invoice before subtracting prior payments from its total. A payment must be positive, have a unique submission key and fit within the remaining balance.
+26. **Return reconciliation** locks a sold batch movement, subtracts prior returns and applies the original unit price to eligible units. Expired lots cannot receive returned stock.
+27. **Margin calculation** subtracts refunds and net batch costs from gross sales. Restocked units reverse the cost of sales. Discarded units retain their original cost.
+28. **Payables aging** subtracts installments through the report end date from invoices received by then. Group balances by days past due, with separate current, 1–30, 31–60 and 61+ day buckets.
+29. **Period comparison** subtracts the immediately preceding equal-length period from each current total, using calendar days in Kabul.
+
+Implementation is in [Payroll](src/Payroll.php), [Purchasing](src/Purchasing.php), [Returns](src/Returns.php) and [FinancialReport](src/FinancialReport.php).

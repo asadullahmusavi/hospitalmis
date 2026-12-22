@@ -247,3 +247,58 @@ check($cash['groups']['received']['POS · Cash']===500 && $cash['groups']['spent
 reject(fn()=>$stock->sell($checkout(300),[$item=>3],$user));
 check(array_map('intval',$db->query('SELECT quantity FROM stock_lots WHERE item_id=? ORDER BY id',[$item])->fetchAll(PDO::FETCH_COLUMN))===[3,1,0]);
 echo "Expiry exclusion, earliest expiry allocation and overselling protection passed.\n";
+
+check(!$front->page('purchases') && !$front->allowsAction('refund'));
+$rules=['id'=>$adminId,'month'=>'2020-03','hours_target'=>16,'salary'=>1600,'rate'=>'0',
+    'bonus'=>0,'deduction'=>20,'leave_limit'=>1,'leave_hours'=>8,'overtime_percent'=>150];
+$c->payroll->configure(new Input($rules),$user);
+$dayEntry=function($day,$status) use ($c,$admin,$adminId) {
+    $c->attendance->adjust($admin,new Input(['employee'=>$adminId,'work_day'=>"2020-03-$day",'status'=>$status,
+        'start_time'=>'08:00','end_time'=>'18:00','reason'=>'Pay test']));
+};
+$row=fn()=>$c->payroll->register('2020-03-01')[$adminId];
+$dayEntry('01','Leave');
+$dayEntry('02','Leave');
+check($row()['withheld']===800 && $row()['net']===780);
+$dayEntry('03','Present');
+check($row()['credited']===21600 && $row()['overtime']===0);
+$dayEntry('04','Present');
+check($row()['overtime']===600 && $row()['net']===2180);
+$c->payroll->pay(new Input(['expected'=>2180,'method'=>'Cash']+$rules),$user);
+$dayEntry('01','Absent');
+check((int)$row()['leave_days']===2 && $row()['net']===2180);
+echo "Leave caps, short hours, overtime and pay snapshot passed.\n";
+
+$buy=$c->purchasing;
+$buy->saveSupplier(new Input(['name'=>'Test Dental Supply','phone'=>'0700000000']));
+$vendor=$buy->suppliers()[0]['id'];
+$bill=new Input(['supplier'=>$vendor,'invoice'=>'DS-100','received'=>$today,'due'=>$today,'expected'=>120]);
+$batch=['id'=>$item,'quantity'=>3,'cost'=>20,'batch'=>'DS-1'];
+reject(fn()=>$buy->receive($bill,[$batch,$batch],$user));
+check(!$buy->invoices());
+$purchase=$buy->receive($bill,[$batch,['batch'=>'DS-2']+$batch],$user);
+$payment=['id'=>$purchase,'amount'=>70,'method'=>'Cash','key'=>'test'];
+$buy->settle(new Input($payment),$user);
+$posted=$buy->payments()[$purchase][0];
+reject(fn()=>$expenses->void(new Input(['id'=>$posted['id'],'reason'=>'Test']),$user));
+check($c->reports->summarize(new ReportPeriod($today,$today))['aging']['Not overdue']===50);
+reject(fn()=>$buy->settle(new Input(['amount'=>10]+$payment),$user));
+reject(fn()=>$buy->settle(new Input(['key'=>'another']+$payment),$user));
+check((int)$buy->invoices()[0]['balance']===50 && count($buy->details()[$purchase])===2);
+$move=$db->query('SELECT * FROM stock_moves WHERE delta=-3 AND sale_id IS NOT NULL')->fetch();
+$refund=['id'=>$move['id'],'quantity'=>1,'reason'=>'Test return','key'=>'r1','disposition'=>'Restock'];
+$c->returns->refund(new Input($refund),$user);
+reject(fn()=>$c->returns->refund(new Input($refund),$user));
+reject(fn()=>$c->returns->refund(new Input(['quantity'=>3,'key'=>'r2']+$refund),$user));
+$c->returns->refund(new Input(['disposition'=>'Discard','key'=>'r2']+$refund),$user);
+check((int)$db->query('SELECT quantity FROM stock_lots WHERE id=?',[$move['lot_id']])->fetchColumn()===1);
+$cash=$c->reports->summarize(new ReportPeriod($today,$today));
+check((int)$cash['retail'][0]['margin']===220 && $cash['groups']['spent']['POS refunds']===200);
+check(count($c->returns->history(new ReportPeriod($today,$today)))===2);
+$db->query("UPDATE sales SET sold_at='2019-12-01 12:00:00'");
+$db->query("UPDATE purchases SET received_on='2019-12-01',due_on='2019-12-20'");
+$history=$c->reports->summarize(new ReportPeriod('2019-12-01','2019-12-31'));
+check($history['aging']['1–30 days']===120 && (int)$history['retail'][0]['margin']===400);
+$todayReport=$c->reports->summarize(new ReportPeriod($today,$today));
+check((int)$todayReport['retail'][0]['margin']===-180 && $todayReport['aging']['61+ days']===50);
+echo "Supplier invoice rollback, installments, partial returns, disposal and margin passed.\n";

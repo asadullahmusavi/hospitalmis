@@ -1,11 +1,12 @@
 <?php
 require __DIR__.'/partials/stock-tabs.php';
-if ($view==='history'):
+if ($view==='returns'): require __DIR__.'/partials/returns.php';
+elseif ($view==='history'):
     $receipts=[];
     foreach ($moves as $line) $receipts[$line['sale_id']][]=$line;
 ?>
 <section class="panel records">
-  <div class="panel-head"><h2>Receipts · <span data-visible-total aria-live="polite"><?=money(array_sum(array_map(fn($lines)=>$lines[0]['amount'],$receipts)))?></span></h2>
+  <div class="panel-head"><h2>Gross receipts · <span data-visible-total aria-live="polite"><?=money(array_sum(array_map(fn($lines)=>$lines[0]['amount'],$receipts)))?></span></h2>
     <input data-filter type="search" placeholder="Receipt, product or cashier" aria-label="Search receipts"></div>
   <div class="filters"><?php foreach (['',...Expenses::METHODS] as $method): ?><button data-stage="<?=$method?>"><?=$method?:'All methods'?></button><?php endforeach ?></div>
   <div class="scroll"><table><thead><tr><th>Receipt</th><th>Products</th><th>Method</th><th>Cashier</th><th>Total</th><th>Action</th></tr></thead>
@@ -26,6 +27,21 @@ if ($view==='history'):
       <b><?=money(-$line['delta']*$line['price'])?></b></div>
   <?php endforeach ?>
   <div class="line"><b>Paid · <?=h($sale['method'])?></b><b><?=money($sale['amount'])?></b></div>
+  <?php foreach ($lines as $line): $remaining=-$line['delta']-$line['returned']; ?>
+    <?php if ($line['returned']): ?><small><?=h($line['batch'])?> · <?=$line['returned']?> returned · <?=money($line['returned']*$line['price'])?></small><?php endif ?>
+    <?php if ($remaining && $access->can('refunds')): ?>
+    <details class="refund-form">
+      <summary>Return <?=h($line['name'])?> · <?=h($line['batch'])?></summary>
+      <form class="stack" method="post" data-confirm="Confirm you refunded this amount using the original payment method.">
+        <?php action('refund',$line['id']) ?><input type="hidden" name="key" value="<?=bin2hex(random_bytes(16))?>">
+        <div class="pair"><label>Units (max <?=$remaining?>)<input data-refund-price="<?=$line['price']?>" type="number" min="1" max="<?=$remaining?>" name="quantity" value="1" required></label>
+          <label>Stock<select name="disposition"><option>Discard</option><option>Restock</option></select></label></div>
+        <label>Reason<input required maxlength="150" name="reason"></label>
+        <small>Restock only unopened, eligible items. Refund via <?=h($sale['method'])?>.</small>
+        <button>Record refund · <output><?=money($line['price'])?></output></button>
+      </form>
+    </details>
+    <?php endif; endforeach ?>
   <button class="print"><?=icon('print')?> Print receipt</button>
 </dialog>
 <?php endforeach; else:

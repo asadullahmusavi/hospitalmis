@@ -13,15 +13,17 @@ final class Inventory
         return $this->db->insertId();
     }
 
-    public function receive(Input $i,int $actor): void
+    public function receive(Input $i,int $actor): int
     {
         $expiry=$i->text('expires',10,true);
         if ($expiry && !Input::validDate($expiry)) throw new DomainException('Check the expiration date.');
-        $this->db->transaction(function () use ($i,$actor,$expiry) {
+        return $this->db->transaction(function () use ($i,$actor,$expiry) {
             $qty=$i->id('quantity');
             $this->db->query('INSERT INTO stock_lots(item_id,batch,expires,cost,quantity) VALUES(?,?,?,?,?)',
                 [$i->id(),$i->text('batch',50),$expiry?:null,$i->amount('cost'),$qty]);
-            $this->move($this->db->insertId(),$qty,$actor,$i->text('reason',150));
+            $lot=$this->db->insertId();
+            $this->move($lot,$qty,$actor,$i->text('reason',150));
+            return $lot;
         });
     }
 
@@ -98,7 +100,7 @@ final class Inventory
     public function movements(ReportPeriod $period,bool $retail): array
     {
         $filter=$retail?' AND m.sale_id IS NOT NULL':'';
-        return $this->db->query("SELECT m.*,i.name,i.sku,i.unit,l.batch,s.amount,s.method,u.username
+        return $this->db->query("SELECT m.*,(SELECT COALESCE(SUM(units),0) FROM pos_returns WHERE move_id=m.id) returned,i.name,i.sku,i.unit,l.batch,s.amount,s.method,u.username
             FROM stock_moves m JOIN stock_lots l ON l.id=m.lot_id JOIN stock_items i ON i.id=l.item_id
             JOIN users u ON u.id=m.recorded_by LEFT JOIN sales s ON s.id=m.sale_id
             WHERE m.moved_at>=? AND m.moved_at<? $filter ORDER BY m.id DESC",$period->bounds())->fetchAll();

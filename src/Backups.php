@@ -92,7 +92,8 @@ final class Backups
         $saved=$stream->pull();
         // The previous release ended at activity_log. Accept this exact earlier layout.
         $legacy=array_slice($schema,0,array_search('activity_log',array_keys($schema),true)+1,true);
-        if ($saved===$legacy) $schema=$legacy;
+        $stockVersion=array_slice($schema,0,array_search('stock_moves',array_keys($schema),true)+1,true);
+        if ($saved===$legacy || $saved===$stockVersion) $schema=$saved;
         if ($saved!==$schema) BackupStream::invalid();
         foreach ($schema as $table=>$columns) {
             $fields='`'.implode('`,`',$columns).'`';

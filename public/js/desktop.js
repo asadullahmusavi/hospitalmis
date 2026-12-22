@@ -84,6 +84,7 @@ export function setupDesktop() {
   const lookup = document.querySelector('#lookup')
   if (!document.body.classList.contains('app')) return
   if (lookup) new PatientLookup(lookup)
+  quickNavigation(document.querySelector('#jump'))
   const account = document.querySelector('.account')
   const filter = document.querySelector('#nav-filter')
   const groups = [...document.querySelectorAll('.nav-group')]
@@ -138,4 +139,53 @@ export function setupDesktop() {
   setInterval(() => {
     document.querySelector('time').textContent = timer.format(new Date())
   }, 10000)
+}
+
+// Reuse the server-filtered navigation so the launcher respects role changes.
+function quickNavigation(dialog) {
+  const links = [...document.querySelectorAll('.nav-group a')]
+  const input = dialog.querySelector('input')
+  const list = dialog.querySelector('.jump-list')
+  const opener = document.querySelector('.jump-open')
+  let selected = 0
+  function highlight() {
+    for (const [i, link] of [...list.children].entries()) link.classList.toggle('chosen', i === selected)
+    list.children[selected]?.scrollIntoView({ block: 'nearest' })
+  }
+  function search() {
+    const words = input.value.toLowerCase().trim().split(/\s+/)
+    list.replaceChildren()
+    for (const link of links) {
+      const label = link.getAttribute('aria-label')
+      if (!words.every(word => label.toLowerCase().includes(word))) continue
+      const item = link.cloneNode(true)
+      item.hidden = false
+      list.append(item)
+    }
+    if (!list.children.length) list.textContent = 'No matching pages'
+    selected = 0
+    highlight()
+  }
+  opener.onclick = () => {
+    input.value = ''
+    dialog.showModal()
+    input.focus()
+    search()
+  }
+  input.oninput = search
+  input.onkeydown = e => {
+    const length = list.children.length
+    if (!length) return
+    if (e.key === 'Enter') list.children[selected].click()
+    if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return
+    e.preventDefault()
+    selected = (selected + (e.key === 'ArrowDown' ? 1 : -1) + length) % length
+    highlight()
+  }
+  document.addEventListener('keydown', e => {
+    if (e.altKey && e.key.toLowerCase() === 'j' && !document.querySelector('dialog[open]')) {
+      e.preventDefault()
+      opener.click()
+    }
+  })
 }

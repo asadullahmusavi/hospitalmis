@@ -28,7 +28,7 @@ Existing installations keep the administrator account and credentials. The first
 
 1. Open **Team → Staff accounts → Add employee**. Enter a name, username, role and initial password. Each employee has one role. For a dentist, first create the clinical profile in **Clinic setup**, then link it to the login. An existing dentist profile does not automatically grant sign-in access.
 2. Give the initial password to the employee privately. Each staff member can change it under **My account → Change password**. An administrator can edit other employees, reset passwords or disable accounts. Changes invalidate the employee's existing sessions. Administrators cannot change their own role or disable themselves.
-3. Open **Roles & permissions**. Each ring shows the number of enabled permissions out of thirteen configurable areas. Click a role card to filter its employees. Switches affect everyone with the role. Linked switches turn on prerequisites or turn off dependent access. Review the changes and choose **Save permissions**. The next request reads the new policy.
+3. Open **Roles & permissions**. Each ring shows the number of enabled permissions out of fifteen configurable areas. Click a role card to filter its employees. Switches affect everyone with the role. Linked switches turn on prerequisites or turn off dependent access. Review the changes and choose **Save permissions**. The next request reads the new policy.
 
 | Role | Default access |
 | --- | --- |
@@ -67,7 +67,7 @@ All roles have an overview, a password change form and personal attendance. Anyo
 
 1. Choose **Add expense** from Billing or Expenses. Record a positive whole AFN amount, date paid, payee, category, method and optional note or receipt reference. The ledger supports date, category, status and text filters. Totals cover all paid expenses in the date range. A void requires a reason and excludes the entry from totals.
 2. Choose **View report** to carry the selected date range into Financial reports. Quick ranges end today. Custom dates are inclusive in Kabul time.
-3. **Treatment fees** counts completed visits by appointment date. **Collected** tracks each payment by the date received, including partial payments for earlier visits. **Net cash flow** subtracts non-voided expenses by payment date from collections. Estimates and unpaid fees do not increase net cash flow.
+3. **Treatment fees** counts completed visits by appointment date. **Collected** tracks each payment by the date received, including partial payments for earlier visits. **Net cash flow** subtracts non-voided expenses and POS refunds by payment date from collections. Estimates and unpaid fees do not increase net cash flow.
 4. Hover over or focus a chart column to see its date range and amounts. Review expenses by category, receipts by method, and fees by service. Print the report or export the daily totals and overall total as CSV. Days with no activity are omitted from the table and CSV. The CSV contains no patient identifiers.
 
 ## Patient admission
@@ -164,13 +164,22 @@ Denta MIS runs on localhost using the PHP development server. It supports one cl
 
 ## Payroll, inventory and point of sale
 
-Back up the database before updating. The launcher creates missing tables. Existing role permissions are preserved. Sign in as an administrator and grant Payroll, Inventory or Point of sale as appropriate in **Roles & permissions**. Payroll access includes viewing everyone's compensation and recording salary expenses. Restoring a previous release's backup replaces the database and leaves the new tables empty.
+Back up the database before updating. The launcher creates missing tables. Existing role permissions are preserved. Sign in as an administrator and grant payroll, inventory, purchasing, point of sale or refund permissions as appropriate in **Roles & permissions**. Payroll access includes viewing everyone's compensation and recording salary expenses. Restoring a previous release's backup replaces the database and leaves the new tables empty.
 
 1. Check **Attendance** for missing or incomplete shifts. Link each dentist to a staff account. In **Payroll**, choose a month and set each employee's salary, scheduled hours, commission percentage, bonus and deduction for that month. Review the calculation before recording payment. A closed month, no open shifts and positive net pay are required.
-2. Salary is prorated by completed hours and capped at the monthly salary. Commission covers treatment money received in the month for the linked dentist, including partial payments on older visits. Review leave, overtime, taxes and other adjustments manually. Recording payment creates a single expense dated today and freezes the payslip. It does not transfer funds. Paid entries cannot be edited or voided in the app.
-3. In **Inventory**, create a product and receive each batch with quantity, unit cost and optional expiry. Set the retail price to zero for internal supplies. Record patient use, loss or disposal with **Remove units** and a reason. Enter supplier payments separately in **Expenses**. Valuation uses remaining usable stock at purchase cost.
+2. Base salary is prorated by completed hours plus eligible leave. Overtime is added separately. Commission covers treatment money received in the month for the linked dentist, including partial payments on older visits. Review leave limits and overtime rates before posting. Taxes and any additional adjustments are manual. Recording payment creates a single expense dated today and freezes the payslip. It does not transfer funds. Paid entries cannot be edited or voided in the app.
+3. In **Inventory**, create a product and receive each batch with quantity, unit cost and optional expiry. Set the retail price to zero for internal supplies. Record patient use, loss or disposal with **Remove units** and a reason. For supplier invoices use **Purchasing** to receive stock and record payment once. Avoid duplicating these entries in Inventory or Expenses. Valuation uses remaining usable stock at purchase cost.
 4. In an empty demo inventory, administrators can add 16 fictional products with AFN prices and example batches. Use a separate test database. These records affect stock counts.
 5. In **Point of sale**, search by SKU or name, choose a category and optionally show only available products. Enter adds a single matching product. Check quantities and payment method, then record money already received. Reprint under **Receipts**. Financial reports separate POS receipts by payment method. Billing shows treatment money only.
 6. Use **Appearance** for six palettes, three density settings and larger text. These are saved per browser. Use the Print button after filtering a list. Open individual receipts and payslips for document printing.
+
+## Desktop workflows
+
+Press **Alt+J** to find a page by name, then use the arrow keys and Enter. Available pages follow the signed-in role. Ctrl+K still opens patient search for authorized staff.
+
+- **Payroll** uses one rule set per employee per month. Mark approved leave in Attendance. New forms suggest 150% of hourly pay for overtime, eight hours per leave day and zero paid leave days until configured. Existing months retain their previous calculation until changed. Missing time and absences reduce pay through one shortfall calculation. Check for missing attendance before posting. There is no automated leave approval, accrual, tax or bank transfer.
+- **Purchasing** lets authorized staff add, edit and deactivate suppliers. Select Receive purchase to enter an invoice and up to 50 new batches. Each invoice reference must be unique for that supplier and each batch code unique for the product. Enter payment separately with Review & pay. Each installment is a locked expense. A receipt of goods alone has no cash impact. The invoice register shows outstanding balances, due dates and payment history.
+- **Point of sale → Receipts** lets staff with the refund permission select a sold batch, quantity, reason and disposition. Confirm the refund externally using the original method. Discard is the default. Restock only eligible, unopened, unexpired goods. The Returns tab shows the dated log. Original receipts remain gross amounts.
+- **Financial reports** compares the selected range with the immediately preceding equal number of days. The supplier aging summary shows unpaid balances on the end date. Retail margin includes refunds by refund date, so a period can have negative margin. CSV includes daily cash flow, retail results and supplier aging.
 
 See [Calculation and processing rules](ALGORITHMS.md) for examples and implementation details.

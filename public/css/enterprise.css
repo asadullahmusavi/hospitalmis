@@ -1,0 +1,100 @@
+/* Shared desktop controls and keyboard navigation */
+.app { --radius: 10px; --shadow: 0 1px 3px #102c3b0a; }
+.app :is(input,button,select,a,summary):focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.app .topbar :focus-visible { outline-color: white; }
+.app .jump-open {
+  background: #ffffff0e;
+  border: 1px solid #ffffff35;
+  color: white;
+  white-space: nowrap;
+  font-size: 12px;
+  min-height: 34px;
+  box-shadow: none;
+}
+.jump-open kbd { background: #ffffff1c; color: inherit; border-radius: 4px; padding: 1px 5px; }
+.app .jump-open:hover { background: #ffffff21; }
+.jump-list { max-height: 46vh; overflow: auto; margin: 12px 0; }
+.jump-list a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  color: var(--text);
+  border-radius: 7px;
+}
+.jump-list a:hover, .jump-list .chosen { color: var(--primary); background: var(--tint); }
+.app .records thead th { background: #f6f9fb; font-weight: 650; letter-spacing: .02em; }
+.app .records tbody tr:hover { background: color-mix(in srgb, var(--tint) 52%, white); }
+.app .records td.amount, .positive-text { color: var(--primary); font-weight: 650; }
+.warning-text { color: #ac3d20; font-weight: 650; }
+.app .records .link { border-radius: 6px; padding: 5px 8px; }
+.app .records .link:hover { background: var(--tint); }
+.app .metrics .panel { border-radius: 10px; }
+.app .nav-group a[aria-current=page] { box-shadow: inset 3px 0 var(--primary); }
+.app .nav-group a:hover { color: var(--primary); }
+.app dialog { box-shadow: 0 24px 88px #0b243c38; }
+.app dialog::backdrop { background: #112f3866; backdrop-filter: blur(2px); }
+.policy, .refund-form, .purchase-total {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 14px;
+  margin: 0;
+  min-width: 0;
+}
+.refund-form { margin-top: 12px; }
+.refund-form summary, .policy legend { color: var(--primary); font-weight: 650; }
+.refund-form summary { cursor: pointer; }
+.refund-form .stack, .policy small { margin-top: 10px; }
+.triple, .purchase-line, .compare-panel { display: grid; gap: 12px; }
+.triple { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.app #purchase { width: min(980px,96vw); max-width: 96vw; }
+.purchase-line {
+  grid-template-columns: minmax(150px,2fr) 1fr 155px 80px 110px 40px;
+  align-items: end;
+  border-block-start: 1px solid var(--line);
+  padding: 12px 0;
+}
+.purchase-line label, .purchase-line input, .purchase-line select { min-width: 0; }
+.purchase-total { color: var(--primary); background: var(--tint); border: 0; }
+.purchase-total strong { font-size: 20px; }
+.compare-panel {
+  padding: 16px var(--pad);
+  grid-template-columns: 1.6fr repeat(4,1fr);
+  align-items: center;
+}
+.compare-panel > div + div { padding-left: 16px; border-left: 1px solid var(--line); }
+.compare-panel b { font-size: 17px; }
+.compare-panel small { display: block; }
+@media (max-width: 1170px) {
+  .app .jump-open { display: none; }
+}
+@media (max-width: 900px) {
+  .purchase-line, .compare-panel { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .compare-panel > div:first-child { grid-column: 1/-1; }
+  .purchase-line button { justify-self: end; }
+}
+@media (max-width: 510px) {
+  .triple { grid-template-columns: 1fr; }
+  .purchase-line { grid-template-columns: minmax(0,1fr); }
+}
+@media print {
+  .app .refund-form, .app dialog form, .app .jump-open { display: none !important; }
+  .app dialog { box-shadow: none; }
+  .compare-panel { break-inside: avoid; }
+}
+.purchase-total small { display: block; }
+.compare-panel { margin-bottom: var(--gap); }
+.aging {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: var(--gap);
+  padding: var(--pad);
+}
+.aging strong, .aging meter { display: block; width: 100%; }
+.aging meter::-webkit-meter-bar { background: var(--surface); border: none; }
+.aging meter::-webkit-meter-optimum-value { background: var(--primary); }
+.aging > div:nth-child(n+2) meter::-webkit-meter-optimum-value { background: #c66721; }
+@media (max-width: 650px) {
+  .aging { grid-template-columns: 1fr 1fr; }
+}

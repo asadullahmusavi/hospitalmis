@@ -343,3 +343,66 @@ CREATE TABLE IF NOT EXISTS stock_moves (
  FOREIGN KEY(sale_id) REFERENCES sales(id),
  FOREIGN KEY(recorded_by) REFERENCES users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS pay_rules (
+ employee_id INT NOT NULL,
+ pay_month DATE NOT NULL,
+ overtime_percent SMALLINT UNSIGNED NOT NULL,
+ leave_hours TINYINT UNSIGNED NOT NULL,
+ leave_limit TINYINT UNSIGNED NOT NULL,
+ frozen_days TINYINT UNSIGNED NULL,
+ PRIMARY KEY(employee_id,pay_month),
+ FOREIGN KEY(employee_id,pay_month) REFERENCES payroll_terms(employee_id,pay_month) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS suppliers (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(100) NOT NULL UNIQUE,
+ phone VARCHAR(40) NOT NULL,
+ address VARCHAR(150) NOT NULL,
+ active TINYINT NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS purchases (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ supplier_id INT NOT NULL,
+ invoice VARCHAR(50) NOT NULL,
+ received_on DATE NOT NULL,
+ due_on DATE NOT NULL,
+ total INT UNSIGNED NOT NULL,
+ recorded_by INT NOT NULL,
+ UNIQUE(supplier_id,invoice),
+ INDEX(received_on),
+ FOREIGN KEY(supplier_id) REFERENCES suppliers(id),
+ FOREIGN KEY(recorded_by) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS purchase_lines (
+ lot_id INT PRIMARY KEY,
+ purchase_id INT NOT NULL,
+ units INT UNSIGNED NOT NULL,
+ FOREIGN KEY(lot_id) REFERENCES stock_lots(id),
+ FOREIGN KEY(purchase_id) REFERENCES purchases(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS supplier_payments (
+ expense_id INT PRIMARY KEY,
+ purchase_id INT NOT NULL,
+ payment_key CHAR(32) NOT NULL UNIQUE,
+ FOREIGN KEY(expense_id) REFERENCES expenses(id),
+ FOREIGN KEY(purchase_id) REFERENCES purchases(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS pos_returns (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ move_id INT NOT NULL,
+ units INT UNSIGNED NOT NULL,
+ restocked TINYINT NOT NULL,
+ reason VARCHAR(150) NOT NULL,
+ refunded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ recorded_by INT NOT NULL,
+ refund_key CHAR(32) NOT NULL UNIQUE,
+ INDEX(refunded_at),
+ FOREIGN KEY(move_id) REFERENCES stock_moves(id),
+ FOREIGN KEY(recorded_by) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
