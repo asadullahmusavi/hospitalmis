@@ -1,0 +1,5 @@
+.env
+*.log
+*.sql.gz
+.idea/
+.vscode/
